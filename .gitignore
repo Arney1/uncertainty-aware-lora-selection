@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local experiment outputs and model/dataset caches
+/results/
+.cache/
+huggingface/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
