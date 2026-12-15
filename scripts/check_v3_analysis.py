@@ -97,7 +97,17 @@ def main() -> int:
         ],
         'BUDGET_ABLATION_LOGS': [],
         'BUDGET_ABLATION_PATH': output_dir / 'budget_ablation_v3.jsonl',
-        'METHOD_ABLATION_LOGS': [],
+        'METHOD_ABLATION_LOGS': [
+            {
+                'task': TASKS[0], 'seed': SEEDS[0], 'variant': 'BACS penuh',
+                'tau': 0.05, 'warm_start_enabled': True, 'early_stop_enabled': True,
+                'sel_evals': 1000, 'warmstart_evals': 64, 'opt_evals': 2048,
+                'total_evals': 3112, 'selection_time_sec': 20.0,
+                'warmstart_time_sec': 2.0, 'opt_time_sec': 55.0,
+                'total_adapt_time_sec': 77.0, 'strict_em': 43.0,
+                'relaxed_em': 43.0, 'elim_error': 0.1,
+            }
+        ],
         'METHOD_ABLATION_PATH': output_dir / 'method_ablation_v3.jsonl',
         'OUTPUT_DIR': output_dir,
         'PREDICTIONS_DIR': output_dir / 'predictions_v3',
@@ -121,12 +131,15 @@ def main() -> int:
     required = [
         'secondary_tests_v3.csv', 'hypothesis_tests_v3.json', 'main_experiment_v3.csv',
         'summary_table_v3.csv', 'per_task_summary_v3.csv', 'summary_v3.json',
+        'method_ablation_v3.csv',
     ]
     missing = [name for name in required if not (output_dir / name).exists()]
     assert not missing, f'missing outputs: {missing}'
     payload = json.loads((output_dir / 'hypothesis_tests_v3.json').read_text())
     assert payload['analysis_version'] == 'v3'
     assert payload['n_task_seed_pairs'] == len(TASKS) * len(SEEDS)
+    summary = json.loads((output_dir / 'summary_v3.json').read_text())
+    assert summary['method_ablation_rows'] == 1
     assert set(payload['primary']) == {
         'H1_time_bacs_vs_full', 'H2_EM_non_inferiority_bacs_vs_full', 'H3_elim_error_bacs_vs_sh'
     }
