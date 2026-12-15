@@ -200,6 +200,16 @@ All ten cited works were checked against their full arXiv texts (not abstracts/s
 
 These references directly affect the novelty claim: uncertainty-aware sequential elimination with paired confidence bounds is a well-studied bandit/racing idea, and LoraHub/Transformer² are not doing the same candidate-library screening that the portfolio attributes to them. The literature review needs a rewrite, not just added citations.
 
+### 7.4 Post-audit addition: LoRAuter (arXiv:2601.21795, Jan 2026)
+
+- **Citation verified:** Dhasade, A., Kermarrec, A.-M., Pavlovic, I., Petrescu, D., Pires, R., Randl, M., & de Vos, M. (2026). *Effective LoRA Adapter Routing using Task Representations* (LoRAuter). arXiv:2601.21795v2, submitted 29 Jan 2026, revised 30 Jan 2026. No peer-reviewed venue or journal reference is listed in the arXiv API as of this audit; cite it as a preprint, not as a peer-reviewed paper.
+- **Why relevant:** This is the closest recent work combining LoRA selection and composition at scale. It is training-free routing at the *task* level: task representations average sentence embeddings of a small set of validation queries; a task-to-adapter mapping is built by evaluating every adapter on each task's validation set (up to 200 examples/task), optionally using Successive Halving (SH) to find the best adapter per task; queries retrieve top-$K$ tasks by cosine similarity and top-$K$ adapters are fused in **output space**, $h' = Wx + \sum_i w_i B_i A_i x$.
+- **Verified empirical claims:** 48 Flan-v2 tasks with 50 held-out test samples per task, LLaMA-2-7B/13B, 48 curated adapters and a pool of public Hugging Face adapters reported as 1,567 in the main text (§4.2) and 1,615 in the Table 15 caption (an internal inconsistency to avoid quoting one number as definitive); baselines LoraHub, LoraRetriever, Arrow, SpectR; normalized performance against oracle. SH is compared with uniform evaluation at fixed compute budget over 100 runs and reduces evaluation cost by more than 2× to reach near-peak performance (Sections 4.5 and B.5). The paper explicitly notes output-space composition outperforms parameter-space composition for poorly aligned adapters (citing Stoica et al., 2025).
+- **Why it does not replace or invalidate the study, but must be cited and contrasted:** LoRAuter performs routing across tasks and selects one best adapter per task using relatively large validation sets and task embeddings; it does not compare controlled selection policies for a top-8 subset under 16–32 support examples, does not use paired confidence-bound elimination, and does not evaluate FLAN-T5-large/BBH or CMA-ES composition weights on support. Its SH result makes clear that SH itself is established prior art and that our SH baseline is appropriate, not a strawman. Its output-space fusion is also direct evidence for the residual limitation that this study's parameter-space weighted composition (weights applied separately to `lora_A` and `lora_B`, creating cross terms) is not equivalent to summing per-adapter function deltas.
+- **Portfolio changes:** added to the literature matrix as a preprint, to the search queries, weaknesses/gap/novelty distinctions, canvas rows, proposal Sections 1.1/2.1–2.3/3.5, slide 4–7 notes, and reference list.
+
+---
+
 ---
 
 ## 8. Refactor log (v2, 2026-12-15)
@@ -223,10 +233,44 @@ The refactor implemented the P0/P1 items that can be fixed in code and documents
 
 - `docs/research-portfolio.md` now reflects the v2 design (all support optimized, explicit CMA budget 64, normalized L1, strict/relaxed EM, 48-item disjoint test folds, candidate sampling, Bonferroni, cluster/sign-flip/Holm analysis, $\delta=5.0$), corrects the bibliographic/literature errors found in Section 7, expands references with foundational PEFT/LoRA, BAI/racing, and statistical-evaluation works, removes the broken flowchart image, and corrects licensing statements (Apache-2.0 metadata for FLAN-T5; unclear/undeclared licenses for `lorahub` adapters and `lukaemon/bbh`).
 - Legacy v1 `result.zip` results are explicitly marked obsolete/exploratory rather than omitted or presented as v2; the RTX 5050 two-seed pilot remains labeled exploratory. Overclaims such as “bebas asumsi”, “leakage dimitigasi sepenuhnya”, and absolute novelty claims were removed/qualified.
-- `README.md` describes the v2 method, artifacts, rerun instructions, and legacy artifact status. `requirements-colab.txt` adds `cma>=3.4,<4`.
+- `README.md` describes the v2 method, artifacts, rerun instructions, and legacy artifact status. `requirements-colab.txt` adds `cma>=3.4,<4`. After the main refactor, LoRAuter (arXiv:2601.21795, 2026 preprint) was verified and integrated as the closest related work (literature matrix, gap/novelty, proposal, slides, references, and the notebook's composition caveat).
 
 ### 8.3 What still requires a rerun / residual limitations
 
-- **Rerun required:** no v2 GPU results exist yet. `result.zip` is v1 and cannot be used as final v2 evidence. This environment has no GPU, so only static/syntax checks, pure-function unit tests (split disjointness, strict/relaxed EM, bootstrap/sign-flip/Holm/McNemar), and a CPU smoke test of Nevergrad `ng.optimizers.CMA` (v1.0.12) were run.
-- **Residual design limitations:** only 4 tasks and 5 seeds; task-cluster bootstrap has just 4 clusters and low power; cross-seed support/test overlap remains; OFAT is 1 task × 2 seeds exploratory; single base model and one candidate library; elimination error measures agreement with Full top-8, not composition-oracle quality; parameter-space weighted combination of both LoRA A and B matrices introduces cross terms and is not the same as summing per-adapter function-space updates; no sensitivity analysis over selection alpha/schedule/bound type; timing is one run per task-seed in fixed policy order without repeated-trial medians or randomized order; no theoretical false-elimination guarantee under normal-approximation assumptions at $n=4$; adapter/dataset licenses remain to be verified before publishing derived artifacts.
-- **Publication implication:** the refactor makes the study auditable and internally consistent, but SINTA 2 remains conditional on the v2 rerun, reanalysis, and reframing around the actual findings (including negative results); SINTA 3/4 or a local/national venue is still the more realistic first target.
+- **Rerun required (historical):** at the time of the v2 refactor, no v2 GPU results existed. `result.zip` is v1 and cannot be used as final v2 evidence. That rerun has since been completed and frozen (Section 9); this environment still has no GPU, so v2 verification is artifact-based and v3 remains CPU-tested only.
+- **Residual design limitations:** only 4 tasks and 5 seeds; task-cluster bootstrap has just 4 clusters and low power; cross-seed support/test overlap remains; OFAT is 1 task × 2 seeds exploratory; single base model and one candidate library; elimination error measures agreement with Full top-8, not composition-oracle quality; parameter-space weighted combination of both LoRA A and B matrices introduces cross terms and is not the same as summing per-adapter function-space updates, whereas LoRAuter (2026 preprint) explicitly uses output-space fusion and cites evidence that parameter-space merging can be hindered by poor adapter alignment; no sensitivity analysis over selection alpha/schedule/bound type; timing is one run per task-seed in fixed policy order without repeated-trial medians or randomized order; no theoretical false-elimination guarantee under normal-approximation assumptions at $n=4$; adapter/dataset licenses remain to be verified before publishing derived artifacts.
+- **Publication implication (updated 2026-12-16):** the v2 rerun is complete, but its primary efficiency hypothesis failed (Staged was slower than Full). SINTA 2 now depends on the v3 BACS run and its Pareto result; if v3 does not dominate, the honest fallback is a benchmark/negative-result paper or SINTA 3/4.
+
+---
+
+## 9. v2 completion and v3 implementation (2026-12-16)
+
+### 9.1 v2 artifact verification
+
+- Archive `results_v2-20261215T212648Z-1-001.zip` was extracted and checked: **80 main rows** (4 tasks × 5 seeds × 4 policies), **40 baseline rows** (base and best-single), and **6 OFAT rows**. The frozen run signature is `ed3b757ab0bd7b32`.
+- Provenance: Colab T4, `google/flan-t5-large` commit `0613663d0d48ea86ba8cb3d7a44f0f65dc596a2a`, `lukaemon/bbh` revision `982bb89fd79532a8ac676a61fc42eb1aeec63f99`. `git_commit` is `null` in the v2 artifact and is recorded as a reproducibility gap.
+- Verified means over 20 task-seed pairs: Full 109.22 s / 4,096 evals / strict EM 42.81%; Staged 114.22 s / 3,562.8 / 44.58%; SH 84.62 s / 2,688 / 43.44%; Random 56.61 s / 2,048 / 41.56%. Baselines: base 29.38%, best single 40.21%, uniform composition 36.67% (Full/Staged), 36.35% (SH), 30.21% (Random).
+- Hypothesis tests: H1 time **not supported** (`p = 0.973`); H2 non-inferiority **supported** (Holm `p = 0.00045`) but superiority not (McNemar `p = 0.229`); H3 elimination error **supported** (Holm `p = 0.0066`) but the Bonferroni criterion was conservative. Full analysis in `docs/results-v2-analysis.md`.
+- Cost decomposition: CMA optimization accounts for 2,048 evaluations, i.e. 50% of Full total evaluations and 52% of Full total time. Staged saves 13.0% of evaluations but is 4.6% slower. This is the empirical basis for v3.
+
+### 9.2 v3 implementation
+
+- New notebook `notebooks/colab_experiment_v3.ipynb` (25 cells), separate from the frozen v2 notebook, writing to `results_v3/` with a distinct `run_signature` and checkpoint.
+- BACS: bootstrap top-$k$ retention (`tau = 0.05`, 200 resamples, schedule `[8,16,32]`, 75% selection cost guard), CMA warm-start (uniform vs best one-hot), early stopping (patience 8, `epsilon = 1e-3`), and explicit cost accounting for selection, warm-start, and optimization.
+- Pre-tokenized support, `EVAL_BATCH_SIZE=32` with OOM fallback, `TEST_BATCH_SIZE=16`, randomized policy order per task-seed, and checkpointing per row.
+- Scope: 6 BBH tasks × 6 seeds (`42, 100, 2025, 777, 999, 1234`), 40 disjoint test items/seed. The four v2 tasks are fixed; two extra tasks must be chosen by the zero-shot pilot (`scripts/select_tasks_v3.py`) over all 27 BBH configs and pre-registered before the main run.
+- Primary hypotheses (Holm, `alpha = 0.05`): H1 BACS total time < Full; H2 strict EM non-inferiority (`delta = 5` points); H3 elimination error < SH. H4-H6 are secondary/exploratory.
+- Local verification (no GPU): notebook JSON and AST parse all code cells; `scripts/check_v3_pure.py` passes bootstrap top-$k$, survivor, budget-allocation, warm-start, and Pareto checks; `scripts/check_v3_analysis.py` runs the analysis/summary/export cells on synthetic logs and writes all expected artifacts. No v3 GPU results exist yet.
+
+### 9.3 v3 residual risks
+
+- Six tasks still give only six task clusters; task-level sign-flip tests are discrete and low-power. Seed-level inference is conditional on these data.
+- Baselines use the fixed v2 CMA budget (64 iterations); BACS may use the remaining budget but is capped at 64. This bounds BACS total cost by Full but means the experiment tests cost reduction, not iso-cost accuracy at an identical spend.
+- Early stopping trades optimization spend for potential accuracy loss; the method ablation (no warm-start, no early-stop, `tau = 0.20`, and an iso-cost `b_max = 128` variant) is exploratory and not multiplicity-corrected.
+- Parameter-space composition of `lora_A` and `lora_B` includes cross terms and is not equivalent to LoRAuter's output-space fusion; output-space fusion remains an optional ablation.
+- Timing is single-run per task-seed; the design calls for repeated timing on a subset, which is not yet implemented.
+- The two extra tasks are not yet pre-registered; running the main block before the pilot would compromise the pre-registration.
+
+### 9.4 Publication implication
+
+v2 supplies a defensible negative/mixed result about selection-only efficiency. v3 is the SINTA 2 attempt: if BACS reduces total adaptation cost while preserving strict EM (H1-H3), the Pareto framing is viable. If not, the fallback is an honest benchmark/negative-result paper; no result may be tuned or cherry-picked after the run.

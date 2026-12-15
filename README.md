@@ -1,17 +1,73 @@
-# Uncertainty-Aware Staged LoRA Selection (v2 refactor)
+# Uncertainty-Aware LoRA Selection — v2 results, v3 design
 
-Research repository for a paired comparison of four LoRA adapter-selection policies on `google/flan-t5-large` and BIG-Bench Hard (BBH).
+Research repository for a paired comparison of LoRA adapter-selection policies
+on `google/flan-t5-large` and BIG-Bench Hard (BBH).
 
 **Suggested GitHub repository name:** `uncertainty-aware-lora-selection`
 
-## Important status
+## Status (2026-12-16)
 
-- `notebooks/colab_experiment.ipynb` is the **v2 refactored experiment** and the executable source of truth.
-- The archived `result.zip` (and `drive-download-20261201T074204Z-1-001.zip`) is a **legacy v1 T4 run**. It was produced by the older notebook that used a relaxed match metric, optimized composition weights on only 8 support examples, reused test sets across seeds, pooled 20 task-seed observations as independent, did not save raw predictions, and had checkpoint/provenance gaps. **Do not treat v1 numbers as final results for the v2 design.**
-- The RTX 5050 two-seed pilot numbers in `docs/research-portfolio.md` are prior exploratory results supplied separately. They are not rerun or validated by this repository.
-- Because the v2 design changes the metric, optimizer, splits, candidate sampling, baselines, and statistics, **the experiment must be rerun on Colab T4 before reporting confirmatory results.**
+| Artifact | Status |
+|---|---|
+| v1 T4 archive (`result.zip`, `drive-download-...zip`) | **Obsolete pilot**; produced by the old notebook (relaxed metric, 8 support examples, reused test sets, no raw predictions). Not final evidence. |
+| v2 (`notebooks/colab_experiment.ipynb`) | **Complete and frozen.** Run signature `ed3b757ab0bd7b32`, 80 main rows + 40 baseline rows + 6 OFAT rows, verified from `results_v2-20261215T212648Z-1-001.zip`. |
+| v2 analysis | `docs/results-v2-analysis.md` (verified numbers, hypothesis tests, limitations). |
+| v3 (`notebooks/colab_experiment_v3.ipynb`) | **Implemented; GPU run pending.** BACS design in `docs/v3-design.md`; CPU pure-function and analysis/export smoke tests pass. |
+| v3 results | None yet. Must be run on Colab T4 into a separate `results_v3/`. |
 
-See `docs/research-audit.md` for the full audit, full-text literature verification, and the list of fixes.
+The RTX 5050 two-seed pilot numbers in `docs/research-portfolio.md` are prior
+exploratory results supplied separately. They are not rerun or validated here.
+
+## Verified v2 results (frozen)
+
+Run `ed3b757ab0bd7b32`, Colab T4, `google/flan-t5-large` commit
+`0613663d0d48ea86ba8cb3d7a44f0f65dc596a2a`, `lukaemon/bbh` revision
+`982bb89fd79532a8ac676a61fc42eb1aeec63f99`. Means over 20 task-seed pairs:
+
+| Policy | Selection evals | Total evals | Total time | Strict EM |
+|---|---:|---:|---:|---:|
+| Full Evaluation | 2,048 | 4,096 | 109.22 s | 42.81% |
+| Uncertainty Staged (v2 proposal) | 1,514.8 | 3,562.8 | 114.22 s | 44.58% |
+| Successive Halving | 640 | 2,688 | 84.62 s | 43.44% |
+| Random Subset | 0 | 2,048 | 56.61 s | 41.56% |
+
+Primary tests: H1 (time reduction) **not supported** (`p = 0.973`); H2 strict-EM
+non-inferiority **supported** (Holm `p = 0.00045`) but superiority not
+established (McNemar `p = 0.229`); H3 (elimination error) **supported**
+(Holm `p = 0.0066`) but the v2 criterion was conservative. Full CMA optimization
+accounted for 50% of total evaluations and 52% of total time. Staged saved 13.0%
+of evaluations but was 4.6% **slower** than Full. These negative/mixed results
+motivated v3. Full details and caveats are in `docs/results-v2-analysis.md`.
+
+## v3: Budget-Aware Composition Selection (BACS)
+
+v3 attacks **total adaptation cost** (selection + warm-start + CMA), not just
+selection evaluation count. The pre-registered design is in
+`docs/v3-design.md`; the executable notebook is
+`notebooks/colab_experiment_v3.ipynb`.
+
+Core changes:
+
+- Bootstrap top-$k$ retention racing: keep candidate $i$ if
+  $P(i \in \text{top-}k) \ge \tau$ (default $\tau = 0.05$), always keeping the
+  mean top-$k$. Schedule `[8, 16, 32]`, 200 resamples, 75% selection cost guard.
+- Joint cost accounting: baselines use the v2 fixed CMA budget (64 iterations);
+  BACS may use the remaining budget but is capped at 64, so BACS total cost is
+  bounded by Full. Warm-start evaluations and time are counted explicitly.
+- CMA warm-start (uniform vs best one-hot support loss) and early stopping
+  (patience 8, $\epsilon = 10^{-3}$).
+- Pre-tokenized support and larger batches (`EVAL_BATCH_SIZE=32`,
+  `TEST_BATCH_SIZE=16`, OOM fallback).
+- 6 BBH tasks × 6 seeds (`42, 100, 2025, 777, 999, 1234`), 40 disjoint test
+  items per seed (240 ≤ 250), randomized policy order per task-seed.
+- Method ablation: full BACS, no warm-start, no early-stop, $\tau = 0.20$, and an
+  exploratory iso-cost variant ($b_{\max}=128$); budget ablation
+  $b \in \{8, 16, 32\}$.
+
+Primary hypotheses (Holm, $\alpha = 0.05$): **H1** BACS total adaptation time <
+Full; **H2** strict EM BACS non-inferior to Full ($\delta = 5$ points, 90% CI
+lower bound > $-\delta$); **H3** elimination error BACS < Successive Halving.
+H4–H6 are secondary/exploratory. Negative results will be reported as designed.
 
 ## Repository layout
 
@@ -21,56 +77,100 @@ See `docs/research-audit.md` for the full audit, full-text literature verificati
 ├── requirements-colab.txt
 ├── docs/
 │   ├── research-audit.md
-│   └── research-portfolio.md
+│   ├── research-portfolio.md
+│   ├── results-v2-analysis.md
+│   └── v3-design.md
 ├── notebooks/
-│   └── colab_experiment.ipynb     # v2 executable experiment
-├── result.zip                     # legacy v1 T4 artifacts (not final)
+│   ├── colab_experiment.ipynb     # v2, frozen
+│   └── colab_experiment_v3.ipynb  # v3, run pending
+├── scripts/
+│   ├── build_v3_notebook.py       # assemble v3 notebook from cell sources
+│   ├── check_v3_pure.py           # CPU tests for BACS pure functions
+│   ├── check_v3_analysis.py       # CPU smoke test of analysis/export cells
+│   └── select_tasks_v3.py         # zero-shot pilot for 2 extra BBH tasks
+├── result.zip                     # legacy v1 artifacts (not final)
 └── .gitignore
 ```
 
-## Run on Google Colab (v2)
+## Run v2 (frozen reference)
 
-1. Push this repository to GitHub, then open `notebooks/colab_experiment.ipynb` in Colab (File → Open notebook → GitHub), or clone and open it.
-2. Choose **Runtime → Change runtime type → T4 GPU**.
-3. Run cells from top to bottom. The setup cell installs dependencies (`transformers`, `datasets`, `peft`, `huggingface_hub`, `nevergrad`, `cma`, `pandas`, `scipy`, `matplotlib`, `psutil`), mounts Google Drive, and writes to:
-   `MyDrive/uncertainty-aware-lora-selection/results_v2`
-   Override with the `LORA_RESULTS_DIR` environment variable if needed.
-4. Default `EXECUTION_MODE = FULL_BENCHMARK`: 4 BBH tasks × 5 seeds × 4 policies, then an exploratory OFAT sensitivity block (1 task × 2 seeds). The main block can require multiple Colab sessions; `PILOT_VERIFY` (1 task × 2 seeds) is available for a technical smoke test only.
-5. If Colab disconnects, reconnect to the same Drive and rerun from the top. Completed main-policy rows and baselines are loaded from checkpoint and skipped; the incomplete row reruns. Checkpoints reject rows with a different `run_signature` or GPU name.
+Open `notebooks/colab_experiment.ipynb` on a Colab T4 runtime and run top to
+bottom; artifacts go to `MyDrive/uncertainty-aware-lora-selection/results_v2`
+(override with `LORA_RESULTS_DIR`). The frozen v2 results are already archived;
+do not overwrite them when running v3.
 
-## What v2 measures and saves
+## Run v3 (pending)
 
-- Selection evaluation count ($C_{\mathrm{eval}}$), selection time, CMA-ES optimization time, test-generation time, and total adaptation time (selection + optimization).
-- **Strict EM** (primary) and **relaxed EM** (secondary) on the held-out BBH test fold, plus raw per-item predictions and correctness flags.
-- Top-8 elimination error against Full Evaluation.
-- Additional baselines: base model with zero adapter weights, best single adapter from Full support ranking, and uniform composition weights for every policy.
-- Peak allocated VRAM separately for selection and optimization, reported against an 8 GiB reporting threshold (not enforced; T4 has ~14.56 GiB).
-- Paired effect estimates with task-cluster bootstrap CIs, sign-flip randomization tests, Holm correction for three primary tests, per-task summaries, secondary pairwise comparisons, and item-level exact McNemar tests for strict EM.
-- Provenance: `run_signature` (config + dataset fingerprint + candidate manifest hash), candidate revisions/checksums, split IDs, optimizer trace, selected adapters/weights, package versions, and model/dataset commit hashes where available.
+1. Open `notebooks/colab_experiment_v3.ipynb` on a **fresh** Colab T4 runtime.
+   Restart the session after the setup cell installs packages.
+2. Run `scripts/select_tasks_v3.py` on a GPU runtime to pilot all 27 BBH configs.
+   Pre-register two extra tasks in `BBH_TASKS_V3_EXTRA` **before** the main run;
+   do not change them after seeing v3 results.
+3. Set `EXECUTION_MODE = 'PILOT_VERIFY'` first (2 tasks × 2 seeds) to validate
+   the pipeline and memory, then switch to `FULL_BENCHMARK` (6 × 6).
+4. Artifacts and checkpoints go to a separate
+   `MyDrive/uncertainty-aware-lora-selection/results_v3` (override with
+   `LORA_RESULTS_DIR`). The notebook checkpoints every row and rejects rows
+   with a different `run_signature` or GPU name; rerunning skips completed rows.
+5. Expect roughly 6–8 h of T4 time across sessions. Run the main block first,
+   then the ablations.
 
-## Artifacts
+## What v3 saves
 
-The notebook writes under `results_v2/`:
+- `main_experiment_v3.csv`, `summary_table_v3.csv`, `per_task_summary_v3.csv`
+- `budget_ablation_v3.csv`, `method_ablation_v3.csv`
+- `hypothesis_tests_v3.json`, `secondary_tests_v3.csv`
+- `predictions_v3/` (raw per-item predictions), `traces_v3/` (optimizer traces,
+  stage diagnostics, weights)
+- `splits_v3.json`, `run_config.json`, `summary_v3.json`, candidate
+  manifest/checksums, baseline checkpoint
 
-- `main_experiment_v2.csv`, `ofat_results_v2.csv`, `summary_table_v2.csv`, `per_task_summary_v2.csv`
-- `hypothesis_tests_v2.json`, `secondary_tests_v2.csv`
-- `predictions_v2/` (raw predictions per task/seed/policy/mode)
-- `traces_v2/` (optimizer traces, stage diagnostics, weights)
-- `splits_v2.json`, `run_config.json`, `summary_v2.json`, candidate manifest/checksums, baseline checkpoint
+Every main row records `sel_evals`, `warmstart_evals`, `opt_evals`,
+`total_evals`, `budgeted_evals`, `selection_time_sec`, `warmstart_time_sec`,
+`opt_time_sec`, `total_adapt_time_sec`, `cma_budget_allocated`,
+`cma_budget_used`, `early_stop_step`, selected adapters, weights, and strict/
+relaxed EM.
 
-Generated outputs are not committed unless intentionally archived. Preserve the notebook commit, `summary_v2.json`, split manifest, candidate manifest, predictions, traces, and CSVs together for reproducibility.
+## Local CPU checks (no GPU)
+
+```bash
+python3 scripts/build_v3_notebook.py \
+  --cells /tmp/opencode/nb_cells_v3 \
+  --out notebooks/colab_experiment_v3.ipynb
+python3 scripts/check_v3_pure.py
+python3 scripts/check_v3_analysis.py
+```
+
+The build script expects the authoritative v3 cell sources in
+`/tmp/opencode/nb_cells_v3`; the committed notebook is the runnable artifact.
 
 ## Literature and framing
 
-The portfolio's original 10-paper literature matrix was checked against full texts. Several bibliographic/model/dataset claims were corrected (e.g., BBH did **not** evaluate FLAN-T5; Ponti et al. is EACL 2023, not ICLR; LoRA-Flow arXiv ID is `2402.11455`; LoraRetriever uses Flan-v2, not Super-NI; Transformer² and LoraHub do not perform candidate-library pruning in the way previously described). Missing foundational PEFT, best-arm identification/racing, and statistical-evaluation references were added to the portfolio.
+The portfolio's original 10-paper literature matrix was checked against full
+texts. Several bibliographic/model/dataset claims were corrected (e.g., BBH did
+**not** evaluate FLAN-T5; Ponti et al. is EACL 2023, not ICLR; LoRA-Flow arXiv
+ID is `2402.11455`; LoraRetriever uses Flan-v2, not Super-NI; Transformer² and
+LoraHub do not perform candidate-library pruning in the way previously
+described). Missing foundational PEFT, best-arm identification/racing, and
+statistical-evaluation references were added. The closest recent work, LoRAuter
+(Dhasade et al., 2026, arXiv:2601.21795 preprint), routes queries via task
+representations, uses validation sets of up to 200 examples and Successive
+Halving to find one best adapter per task, and fuses adapters in output space.
+This study instead tests top-8 subset selection for CMA-ES composition under
+16–32 support examples; its parameter-space composition (with cross terms) is a
+documented limitation, not equivalent to LoRAuter's output-space fusion.
 
 ## Push to GitHub
 
 ```bash
-git add .gitignore README.md requirements-colab.txt docs/ notebooks/
-git commit -m "Refactor experiment v2 after audit"
+git add .gitignore README.md requirements-colab.txt docs/ notebooks/ scripts/
+git commit -m "Complete v2 analysis and add v3 BACS experiment"
 git remote add origin https://github.com/<your-username>/uncertainty-aware-lora-selection.git
 git push -u origin main
 ```
 
-Replace `<your-username>` with your GitHub account. Before making the repository public, confirm that every listed co-author is comfortable publishing their names and student IDs in `docs/research-portfolio.md`. Do not redistribute model/adapter weights or dataset copies unless their licenses permit it; see the portfolio's licensing section.
+Replace `<your-username>` with your GitHub account. Before making the repository
+public, confirm that every listed co-author is comfortable publishing their
+names and student IDs in `docs/research-portfolio.md`. Do not redistribute
+model/adapter weights or dataset copies unless their licenses permit it; see the
+portfolio's licensing section.
