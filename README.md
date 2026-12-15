@@ -1,59 +1,76 @@
-# Uncertainty-Aware Staged LoRA Selection
+# Uncertainty-Aware Staged LoRA Selection (v2 refactor)
 
-Research repository for a paired comparison of four adapter-selection policies on FLAN-T5 and BIG-Bench Hard (BBH).
+Research repository for a paired comparison of four LoRA adapter-selection policies on `google/flan-t5-large` and BIG-Bench Hard (BBH).
 
 **Suggested GitHub repository name:** `uncertainty-aware-lora-selection`
+
+## Important status
+
+- `notebooks/colab_experiment.ipynb` is the **v2 refactored experiment** and the executable source of truth.
+- The archived `result.zip` (and `drive-download-20261201T074204Z-1-001.zip`) is a **legacy v1 T4 run**. It was produced by the older notebook that used a relaxed match metric, optimized composition weights on only 8 support examples, reused test sets across seeds, pooled 20 task-seed observations as independent, did not save raw predictions, and had checkpoint/provenance gaps. **Do not treat v1 numbers as final results for the v2 design.**
+- The RTX 5050 two-seed pilot numbers in `docs/research-portfolio.md` are prior exploratory results supplied separately. They are not rerun or validated by this repository.
+- Because the v2 design changes the metric, optimizer, splits, candidate sampling, baselines, and statistics, **the experiment must be rerun on Colab T4 before reporting confirmatory results.**
+
+See `docs/research-audit.md` for the full audit, full-text literature verification, and the list of fixes.
 
 ## Repository layout
 
 ```text
 .
 ├── README.md
-├── .gitignore
 ├── requirements-colab.txt
 ├── docs/
+│   ├── research-audit.md
 │   └── research-portfolio.md
-└── notebooks/
-    └── colab_experiment.ipynb
+├── notebooks/
+│   └── colab_experiment.ipynb     # v2 executable experiment
+├── result.zip                     # legacy v1 T4 artifacts (not final)
+└── .gitignore
 ```
 
-The notebook is the executable source of truth. The portfolio is the research plan and reported pilot context; it is not a substitute for result files from a fresh run.
+## Run on Google Colab (v2)
 
-## Run on Google Colab
+1. Push this repository to GitHub, then open `notebooks/colab_experiment.ipynb` in Colab (File → Open notebook → GitHub), or clone and open it.
+2. Choose **Runtime → Change runtime type → T4 GPU**.
+3. Run cells from top to bottom. The setup cell installs dependencies (`transformers`, `datasets`, `peft`, `huggingface_hub`, `nevergrad`, `cma`, `pandas`, `scipy`, `matplotlib`, `psutil`), mounts Google Drive, and writes to:
+   `MyDrive/uncertainty-aware-lora-selection/results_v2`
+   Override with the `LORA_RESULTS_DIR` environment variable if needed.
+4. Default `EXECUTION_MODE = FULL_BENCHMARK`: 4 BBH tasks × 5 seeds × 4 policies, then an exploratory OFAT sensitivity block (1 task × 2 seeds). The main block can require multiple Colab sessions; `PILOT_VERIFY` (1 task × 2 seeds) is available for a technical smoke test only.
+5. If Colab disconnects, reconnect to the same Drive and rerun from the top. Completed main-policy rows and baselines are loaded from checkpoint and skipped; the incomplete row reruns. Checkpoints reject rows with a different `run_signature` or GPU name.
 
-1. Push this repository to GitHub.
-2. In Colab, choose **File → Open notebook → GitHub**, find the repository, and open `notebooks/colab_experiment.ipynb`. Alternatively, clone the repository in a Colab cell and open the notebook.
-3. Choose **Runtime → Change runtime type → T4 GPU**. Colab's displayed system RAM (for example, around 15 GB) and GPU VRAM are separate resources. The T4 has more than 8 GB of physical VRAM; this experiment applies and records an **8 GiB allocated-memory budget**, while logging the GPU's actual capacity separately.
-4. Run cells from top to bottom. The setup cell installs dependencies, mounts Google Drive, and creates `MyDrive/uncertainty-aware-lora-selection/results` for durable results and checkpoints.
-5. The default `EXECUTION_MODE` is `FULL_BENCHMARK`: four BBH tasks × five locked seeds (20 paired task-seed observations), four selection policies, then OFAT sensitivity runs. This can take several sessions. If you only want to validate that the pipeline starts, set it to `PILOT_VERIFY`; pilot output is exploratory, not confirmatory.
-6. If Colab disconnects, reconnect to the same Google account and rerun the notebook from the top. Completed main-experiment policy rows are loaded from Drive and skipped. The incomplete policy currently in progress will run again.
-7. Retrieve results from the Drive `results/` folder. The notebook writes a JSONL checkpoint after each completed policy, a CSV table, and a JSON run manifest. Do not commit result files unless you intentionally want to publish them; generated outputs are ignored by Git.
+## What v2 measures and saves
 
-## What is measured
-
-- Selection evaluation count and wall-clock adaptation time.
-- Exact Match on the held-out BBH test partition.
+- Selection evaluation count ($C_{\mathrm{eval}}$), selection time, CMA-ES optimization time, test-generation time, and total adaptation time (selection + optimization).
+- **Strict EM** (primary) and **relaxed EM** (secondary) on the held-out BBH test fold, plus raw per-item predictions and correctness flags.
 - Top-8 elimination error against Full Evaluation.
-- Peak allocated GPU memory.
-- Paired hypothesis tests and bootstrap intervals, plus OFAT sensitivity results.
+- Additional baselines: base model with zero adapter weights, best single adapter from Full support ranking, and uniform composition weights for every policy.
+- Peak allocated VRAM separately for selection and optimization, reported against an 8 GiB reporting threshold (not enforced; T4 has ~14.56 GiB).
+- Paired effect estimates with task-cluster bootstrap CIs, sign-flip randomization tests, Holm correction for three primary tests, per-task summaries, secondary pairwise comparisons, and item-level exact McNemar tests for strict EM.
+- Provenance: `run_signature` (config + dataset fingerprint + candidate manifest hash), candidate revisions/checksums, split IDs, optimizer trace, selected adapters/weights, package versions, and model/dataset commit hashes where available.
 
-The notebook records dynamically discovered Hugging Face adapter repository IDs and Python package versions in `summary.json`. The Hugging Face model/dataset downloads and Colab GPU availability are external runtime requirements; first-run downloads are large and require internet access.
+## Artifacts
 
-## Evidence and interpretation
+The notebook writes under `results_v2/`:
 
-The two-seed RTX 5050 numbers described in the portfolio were supplied as prior pilot results. This repository does not claim to have rerun or independently validated them. With only two paired observations, inferential conclusions are highly fragile and normality cannot be usefully assessed. Report the pilot descriptively, and base confirmatory conclusions on the completed benchmark outputs. A Colab T4 is a different device, so do not pool its timing measurements with RTX 5050 timing results.
+- `main_experiment_v2.csv`, `ofat_results_v2.csv`, `summary_table_v2.csv`, `per_task_summary_v2.csv`
+- `hypothesis_tests_v2.json`, `secondary_tests_v2.csv`
+- `predictions_v2/` (raw predictions per task/seed/policy/mode)
+- `traces_v2/` (optimizer traces, stage diagnostics, weights)
+- `splits_v2.json`, `run_config.json`, `summary_v2.json`, candidate manifest/checksums, baseline checkpoint
 
-The first run freezes discovered adapter IDs in a Drive manifest; the code still downloads model/adapter weights from Hugging Face and records package/runtime versions. For strict archival reproducibility, preserve the generated `summary.json`, candidate manifest, notebook, and CSV together, including hardware details.
+Generated outputs are not committed unless intentionally archived. Preserve the notebook commit, `summary_v2.json`, split manifest, candidate manifest, predictions, traces, and CSVs together for reproducibility.
+
+## Literature and framing
+
+The portfolio's original 10-paper literature matrix was checked against full texts. Several bibliographic/model/dataset claims were corrected (e.g., BBH did **not** evaluate FLAN-T5; Ponti et al. is EACL 2023, not ICLR; LoRA-Flow arXiv ID is `2402.11455`; LoraRetriever uses Flan-v2, not Super-NI; Transformer² and LoraHub do not perform candidate-library pruning in the way previously described). Missing foundational PEFT, best-arm identification/racing, and statistical-evaluation references were added to the portfolio.
 
 ## Push to GitHub
 
-This folder is initialized as a Git repository on `main`. After creating an empty GitHub repository named `uncertainty-aware-lora-selection`, connect it and push:
-
 ```bash
 git add .gitignore README.md requirements-colab.txt docs/ notebooks/
-git commit -m "Prepare Colab research experiment"
+git commit -m "Refactor experiment v2 after audit"
 git remote add origin https://github.com/<your-username>/uncertainty-aware-lora-selection.git
 git push -u origin main
 ```
 
-Replace `<your-username>` with your GitHub account. Before making the repository public, confirm that every listed co-author is comfortable publishing their names and student IDs in `docs/research-portfolio.md`.
+Replace `<your-username>` with your GitHub account. Before making the repository public, confirm that every listed co-author is comfortable publishing their names and student IDs in `docs/research-portfolio.md`. Do not redistribute model/adapter weights or dataset copies unless their licenses permit it; see the portfolio's licensing section.
