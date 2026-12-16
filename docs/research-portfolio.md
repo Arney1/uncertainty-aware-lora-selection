@@ -272,7 +272,7 @@ flowchart TD
 
 2. **Spesifikasi Lingkungan Eksekusi:**  
    - **Pilot terdahulu:** Windows 11, Python 3.11.9, NVIDIA GeForce RTX 5050 Laptop GPU; hasil ini adalah pilot eksploratif yang dilaporkan terpisah dan tidak dipool dengan T4.  
-   - **Target run v2:** Google Colab T4 GPU. RAM sistem Colab dan VRAM GPU adalah sumber daya terpisah; notebook mencatat GPU dan kapasitas VRAM aktual. T4 memiliki VRAM sekitar 14,56 GiB, sehingga ambang 8.192 MB adalah batas pelaporan penggunaan terukur, **bukan** kapasitas fisik atau batas yang di-enforce.  
+   - **Run v2 (selesai) dan run v3 (tertunda):** Google Colab T4 GPU. RAM sistem Colab dan VRAM GPU adalah sumber daya terpisah; notebook mencatat GPU dan kapasitas VRAM aktual. T4 memiliki VRAM sekitar 14,56 GiB, sehingga ambang 8.192 MB adalah batas pelaporan penggunaan terukur, **bukan** kapasitas fisik atau batas yang di-enforce.  
    - **Penguncian determinisme (*Random Seed*):** `set_all_seeds()` mengunci `random.seed`, `np.random.seed`, `torch.manual_seed`, dan `torch.cuda.manual_seed_all` pada daftar `{42, 100, 2025, 777, 999}`; split test fold dan support memakai seed SHA-256 deterministik; `run_signature` menolak checkpoint dengan konfigurasi/GPU berbeda.
 
 3. **Protokol Anonimisasi, Privasi Data, & Kepatuhan Lisensi:**  
@@ -339,12 +339,12 @@ Bagaimana merancang kebijakan penyaringan kandidat adapter LoRA secara bertahap 
 3. **RQ3 (Trade-Off):** Bagaimana pertukaran antara biaya evaluasi, tingkat kesalahan eliminasi terhadap Top-8 referensi, dan akurasi komposisi metode usulan dibandingkan *Successive Halving* serta *Subset* Acak?
 
 #### 1.3 Tujuan Penelitian
-Mengembangkan, mengimplementasikan, dan mengevaluasi secara terkontrol algoritma *Uncertainty-Aware Staged Adapter Selection* untuk komposisi *few-shot* `google/flan-t5-large`, dengan melaporkan penggunaan VRAM aktual terhadap ambang pelaporan 8 GiB (bukan batas yang di-enforce). Pengukuran v2 direncanakan pada Google Colab T4; kapasitas perangkat dan penggunaan aktual dilaporkan terpisah. Tujuan analisis adalah mengestimasi efisiensi waktu, ketepatan retensi kandidat Top-8, dan profil pertukaran akurasi strict EM terhadap tiga metode pembanding, tanpa mengasumsikan hipotesis akan terbukti.
+Mengembangkan, mengimplementasikan, dan mengevaluasi secara terkontrol algoritma *Uncertainty-Aware Staged Adapter Selection* (v2) dan *Budget-Aware Composition Selection* (v3) untuk komposisi *few-shot* `google/flan-t5-large`, dengan melaporkan penggunaan VRAM aktual terhadap ambang pelaporan 8 GiB (bukan batas yang di-enforce). Pengukuran v2 sudah dilakukan pada Google Colab T4; v3 direncanakan pada perangkat yang sama. Kapasitas perangkat dan penggunaan aktual dilaporkan terpisah. Tujuan analisis adalah mengestimasi efisiensi waktu total, ketepatan retensi kandidat Top-8, dan profil pertukaran akurasi strict EM terhadap metode pembanding, tanpa mengasumsikan hipotesis akan terbukti.
 
 #### 1.4 Batasan Masalah
 1. Model dasar dikunci pada `google/flan-t5-large` (~780M parameter) dengan bobot dibekukan (*frozen*) dalam presisi `FP16`.
 2. Ruang kandidat diambil dari repositori publik `lorahub/flan_t5_large-*` melalui sampel acak deterministik ($M = 64$ utama) dengan ukuran komposisi tetap $k = 8$ adapter dan optimizer CMA-ES eksplisit (`nevergrad.optimizers.CMA`, anggaran 64 evaluasi objek, regularisasi L1 `0.05 * mean(|w|)`) pada seluruh $N_s$ support.
-3. Pilot terdahulu dijalankan pada NVIDIA GeForce RTX 5050; benchmark v2 direncanakan pada satu Google Colab T4. T4 memiliki VRAM sekitar 14,56 GiB, sehingga ambang 8 GiB adalah batas pelaporan penggunaan terukur, bukan spesifikasi fisik atau limit yang di-enforce.
+3. Pilot terdahulu dijalankan pada NVIDIA GeForce RTX 5050; benchmark v2 dijalankan pada satu Google Colab T4, dan v3 direncanakan pada perangkat yang sama. T4 memiliki VRAM sekitar 14,56 GiB, sehingga ambang 8 GiB adalah batas pelaporan penggunaan terukur, bukan spesifikasi fisik atau limit yang di-enforce.
 
 #### 1.5 Manfaat Penelitian
 Menyediakan protokol penyaringan adapter LoRA yang hemat komputasi dengan pelaporan penggunaan VRAM terukur dan provenance artefak yang lengkap, serta memberikan bukti empiris yang transparan mengenai hubungan antara ketepatan seleksi berbasis *loss* individual dengan akurasi komposisi akhir—termasuk kemungkinan hasil negatif.
@@ -518,17 +518,17 @@ Angka OFAT di atas merupakan hasil pilot satu seed. Secara deskriptif, rasio eva
 - **Aturan Pangkas:** Eliminasi kandidat $i$ hanya jika $LCB_{\text{paired}}(i, b) = \bar{d}_{i,b} - t_{1-\alpha_{\text{stage}}, \, n-1} \cdot SE_d(i,b) > 0$; top-8 sementara selalu dipertahankan.
 
 ### Slide 5: Metodologi, Desain Eksperimen, & Mitigasi Data Leakage
-- **Desain:** Eksperimen Murni Berpasangan (*Paired Controlled Experiment*) & Benchmark Komparatif pada 4 tugas `lukaemon/bbh` × 5 seed.
+- **Desain:** Eksperimen Murni Berpasangan (*Paired Controlled Experiment*) & Benchmark Komparatif. v2: 4 tugas `lukaemon/bbh` × 5 seed. v3: 6 tugas × 6 seed, test fold 40 item/seed, dengan BACS dan akuntansi biaya total (seleksi + warm-start + CMA).
 - **Kontrol Mutu & Anti-Leakage:** Dalam run, 32 *Support* vs 48 *Test Fold* disjoint (`assert` irisan 0); test fold 5 seed saling lepas (240 item unik/tugas); support lintas seed dapat beririsan dan dilaporkan sebagai keterbatasan. Padding di-mask `ignore_index=-100`, waktu disinkronkan `torch.cuda.synchronize()`, dan semua metode memakai Nevergrad `CMA` eksplisit (budget 64, L1 `0.05 * mean(|w|)`) pada seluruh support. Prediksi mentah dan jejak optimasi disimpan. Komposisi memakai ruang parameter (gaya LoraHub); LoRAuter memakai ruang keluaran—perbandingan ini menjadi keterbatasan/agenda.
 
 ### Slide 6: Analysis Plan & Status Hasil
-- **Status v2:** Notebook v2 telah di-refactor tetapi **belum dijalankan ulang**. Artefak T4 lama (`result.zip`) memakai relaxed EM, optimasi 8 support, NGOpt budget 25, test dipakai ulang lintas seed, dan statistik pooled sehingga **usang** untuk klaim v2.
+- **Status v2:** **Selesai dan dibekukan** (run `ed3b757ab0bd7b32`, 20 pasangan task-seed). H1 waktu gagal ($p=0{,}973$); H2 non-inferioritas didukung (Holm $p=0{,}00045$); H3 eliminasi didukung (Holm $p=0{,}0066$). **Status v3:** implementasi selesai, **run GPU belum dilakukan**. Artefak T4 lama (`result.zip`) tetap **usang** untuk klaim v2/v3.
 - **Pilot terdahulu (RTX 5050; satu tugas, N=2):** Memberi indikasi penghematan waktu/evaluasi, tetapi terlalu sedikit pasangan untuk klaim konfirmatori; H1 nominal $p=0,0346$ tidak boleh dijadikan bukti.
 - **Rencana analisis v2:** *Task-cluster bootstrap* CI, *sign-flip randomization test*, Holm untuk tiga uji primer, non-inferioritas strict EM $\delta=5,0$ poin, ringkasan per tugas, McNemar item-level sekunder, dan pelaporan GPU/artefak aktual.
 - **Kriteria pelaporan:** Nyatakan estimasi, interval kepercayaan, jumlah pasangan, GPU aktual, serta hipotesis yang gagal ditolak; jangan menyebut margin EM terpenuhi sebagai bukti non-inferioritas tanpa CI/uji yang mendukung.
 
 ### Slide 7: Kesimpulan Sementara & Kontribusi yang Diuji
-1. **Status bukti:** Pilot RTX 5050 (2 seed) dan arsip T4 v1 sama-sama eksploratif/usang untuk desain v2; belum ada hasil konfirmatori v2 yang sah.
-2. **Benchmark v2:** Jalankan notebook v2 pada Colab T4 (4 tugas × 5 seed), simpan `results_v2` (prediksi mentah, jejak optimasi, manifest, `run_signature`), dan laporkan efek, CI, hasil negatif, serta peak VRAM terhadap ambang pelaporan 8 GiB.
+1. **Status bukti:** v2 sudah konfirmatori dan dibekukan, tetapi klaim efisiensi waktunya gagal. Pilot RTX 5050 (2 seed) dan arsip T4 v1 tetap eksploratif/usang. Hasil v3 belum ada.
+2. **Benchmark v3:** Jalankan notebook v3 pada Colab T4 (6 tugas × 6 seed) setelah pilot pemilihan dua tugas tambahan dan pre-registrasi; simpan `results_v3` (prediksi mentah, jejak optimasi, manifest, `run_signature`), lalu laporkan efek, CI, hasil negatif, serta peak VRAM terhadap ambang pelaporan 8 GiB.
 3. **Pertanyaan terbuka:** Apakah pemilihan berdasarkan loss individual adapter memprediksi kualitas komposisi? Sinyal awal dari v1 (Random Subset cepat dan mean EM tertinggi) menuntut pengujian ulang yang adil, bukan klaim kausal. Perbandingan komposisi ruang parameter vs ruang keluaran (LoRAuter) juga perlu diuji, bukan diasumsikan setara.
 

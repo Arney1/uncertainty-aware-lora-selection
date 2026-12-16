@@ -51,9 +51,10 @@ def build(cells_dir: Path, out_path: Path) -> None:
 
 
 def main() -> None:
+    repo_root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser()
-    parser.add_argument('--cells', default='/tmp/opencode/nb_cells_v3')
-    parser.add_argument('--out', default='notebooks/colab_experiment_v3.ipynb')
+    parser.add_argument('--cells', default=str(repo_root / 'notebooks' / 'v3_cells'))
+    parser.add_argument('--out', default=str(repo_root / 'notebooks' / 'colab_experiment_v3.ipynb'))
     args = parser.parse_args()
     build(Path(args.cells), Path(args.out))
 

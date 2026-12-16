@@ -82,7 +82,8 @@ H4–H6 are secondary/exploratory. Negative results will be reported as designed
 │   └── v3-design.md
 ├── notebooks/
 │   ├── colab_experiment.ipynb     # v2, frozen
-│   └── colab_experiment_v3.ipynb  # v3, run pending
+│   ├── colab_experiment_v3.ipynb  # v3, run pending
+│   └── v3_cells/                  # authoritative v3 cell sources
 ├── scripts/
 │   ├── build_v3_notebook.py       # assemble v3 notebook from cell sources
 │   ├── check_v3_pure.py           # CPU tests for BACS pure functions
@@ -134,15 +135,14 @@ relaxed EM.
 ## Local CPU checks (no GPU)
 
 ```bash
-python3 scripts/build_v3_notebook.py \
-  --cells /tmp/opencode/nb_cells_v3 \
-  --out notebooks/colab_experiment_v3.ipynb
+python3 scripts/build_v3_notebook.py
 python3 scripts/check_v3_pure.py
 python3 scripts/check_v3_analysis.py
 ```
 
-The build script expects the authoritative v3 cell sources in
-`/tmp/opencode/nb_cells_v3`; the committed notebook is the runnable artifact.
+The authoritative v3 cell sources live in `notebooks/v3_cells/`; the build
+script assembles the committed notebook from them. Edit the cell sources and
+rebuild rather than editing the `.ipynb` JSON by hand.
 
 ## Literature and framing
 
