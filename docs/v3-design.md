@@ -78,7 +78,7 @@ Sumber: `traces_v2/*Uncertainty_Staged*.json`. Eliminasi baru berarti pada
 **RQ v3:** Dengan anggaran total forward-pass yang sama, dapatkah alokasi
 anggaran seleksi–optimasi yang sadar biaya menghasilkan trade-off
 biaya–akurasi yang lebih baik daripada seleksi penuh, *successive halving*,
-subset acak, dan Staged v2?
+subset acak, dan Staged confidence-bound?
 
 ### Hipotesis primer (Holm, $\alpha = 0,05$)
 
@@ -173,7 +173,7 @@ Output: selected top-k, weights w*, rincian biaya
 | LoraHub (2024) | acak | CMA-ES pada seluruh support | tidak | komposisi few-shot |
 | Successive Halving (2013/2016) | eliminasi fraksi tetap | tidak ada | tidak | seleksi kandidat |
 | LoRAuter (2026, preprint) | SH untuk satu adapter terbaik per tugas | fusi ruang keluaran | sebagian | perutean tingkat tugas |
-| Staged v2 | LCB-Bonferroni | CMA budget tetap | seleksi saja | seleksi top-$k$ |
+| Staged confidence-bound | LCB-Bonferroni | CMA budget tetap | seleksi saja | seleksi top-$k$ |
 | **BACS (v3)** | **retensi top-$k$ berbasis bootstrap** | **CMA warm-start + early-stop** | **ya (seleksi + optimasi)** | **Pareto biaya–akurasi** |
 
 Kebaruan BACS bukan satu komponen tunggal, melainkan **kombinasi dan
@@ -236,7 +236,7 @@ tidak diklaim sebagai yang pertama.
 - **Test fold:** 40 item/seed; $6 \times 40 = 240 \le 250$ item/tugas;
   fold saling lepas lintas seed.
 - **Support:** $N_s = 32$, diambil dari sisa item; catat bahwa support dapat
-  tumpang tindih lintas seed (keterbatasan yang sama dengan v2).
+  tumpang tindih lintas seed (keterbatasan yang dicatat untuk seluruh benchmark).
 
 ### 6.2 Kebijakan
 
@@ -245,13 +245,13 @@ tidak diklaim sebagai yang pertama.
 | Full Evaluation | evaluasi 64 kandidat pada 32 support + CMA budget 64 |
 | Successive Halving | jadwal [8,16,32], fraksi tetap + CMA budget 64 |
 | Random Subset | 8 kandidat acak + CMA budget 64 |
-| Staged v2 | LCB-Bonferroni [4,8,16,32] + CMA budget 64 |
+| Staged confidence-bound | LCB-Bonferroni [4,8,16,32] + CMA budget 64 |
 | **BACS (usulan)** | bootstrap top-$k$ retention [8,16,32] + alokasi anggaran + CMA warm-start/early-stop |
 
 **Klarifikasi implementasi (2026-12-16).** "Anggaran total yang sama" pada RQ
 berarti **batas atas bersama** $B = 4.096$ forward-pass untuk seleksi + CMA,
 bukan pengeluaran yang dipaksa sama. Baseline memakai 64 iterasi CMA seperti
-protokol v2; BACS memakai
+protokol pembanding; BACS memakai
 `b = clip(floor((B - sel_evals) / Ns), 8, 64)`, sehingga total biaya BACS tidak
 melebihi Full. Perbedaan total biaya antar-kebijakan karena itu **bagian dari
 hasil**, bukan diseimbangkan secara paksa. Evaluasi warm-start (2 x $N_s$) dan
@@ -269,9 +269,9 @@ CMA; total dengan warm-start dilaporkan sebagai `total_evals`.
 | Ablation metode (tanpa warm-start, tanpa early-stop, $\tau$, iso-cost $b_{\max}=128$) | 2 × 3 × 5 | 30 | ~0,7 jam |
 | **Total** | | **~390** | **~6–8 jam GPU** |
 
-Estimasi memakai ~1,2 menit/baris (v2: ~1,9 menit/baris); pre-tokenisasi dan
-batch besar diharapkan menurunkan waktu, tetapi early-stop dan tugas tambahan
-menambah variasi. Jalankan bertahap dengan checkpoint; prioritaskan blok
+Estimasi memakai sekitar 1,2 menit/baris. Pre-tokenisasi dan batch besar
+diharapkan menurunkan waktu, tetapi early-stop dan variasi tugas dapat
+memengaruhi runtime. Jalankan bertahap dengan checkpoint; prioritaskan blok
 utama, lalu ablation.
 
 ### 6.4 Kontrol
@@ -304,7 +304,7 @@ utama, lalu ablation.
 |---|---|
 | Hanya 6 tugas; cluster bootstrap 6 klaster masih berdaya rendah | Laporkan per-tugas, exact task sign-flip, dan effect size; jangan klaim generalisasi populasi. Hierarchical bootstrap belum dijalankan. |
 | Kebisingan waktu dan efek urutan | Urutan kebijakan diacak per `(task, seed)`; pengukuran berulang 3× yang direncanakan tidak tersedia, sehingga waktu satu kali per pasangan. |
-| Perubahan harness membuat waktu tidak sebanding dengan v2 | Jalankan ulang semua baseline di harness v3; bandingkan hanya di dalam v3 |
+| Realisasi anggaran berbeda antarkebijakan | Laporkan seleksi, warm-start, optimizer, evaluasi total, dan waktu; jangan menyebut desain iso-cost jika pengeluaran aktual berbeda. |
 | Pemilihan tugas bias | Protokol menyebut pilot zero-shot; tugas tambahan tercatat, tetapi JSON pilot tidak ada dalam arsip dan dokumen preregistrasi belum bertanggal/ditandatangani. Klaim urutan waktu harus dibatasi. |
 | Pool adapter $M = 64$ kecil | Nyatakan sebagai pool terkontrol; jangan klaim skala ribuan adapter |
 | Komposisi ruang parameter memuat suku silang | Metode utama tetap ruang parameter (seperti LoraHub); fusi ruang keluaran sebagai ablation/P1 |

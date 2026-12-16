@@ -13,7 +13,7 @@
 | RQ | Pertanyaan | Indikator dan cara menjawab |
 |---|---|---|
 | **RQ1 – efisiensi dan kualitas** | Bagaimana perbedaan waktu adaptasi total dan strict EM BACS terhadap Full Evaluation pada `M=64`, `k=8`, `Ns=32`? | Selisih waktu dan strict EM, CI klaster, serta uji sign-flip pada rerata enam tugas. |
-| **RQ2 – trade-off biaya** | Bagaimana BACS bertukar biaya evaluasi, waktu, strict EM, dan error eliminasi dibanding SH, Random Subset, dan Staged v2? | Evaluasi seleksi + warm-start + optimasi, detik, strict EM, dan ketidakcocokan Top-8. Analisis utama bersifat deskriptif/eksploratif di luar tiga hipotesis primer. |
+| **RQ2 – trade-off biaya** | Bagaimana BACS bertukar biaya evaluasi, waktu, strict EM, dan error eliminasi dibanding SH, Random Subset, dan Staged confidence-bound? | Evaluasi seleksi + warm-start + optimasi, detik, strict EM, dan ketidakcocokan Top-8. Analisis utama bersifat deskriptif/eksploratif di luar tiga hipotesis primer. |
 | **RQ3 – retensi kandidat** | Apakah error eliminasi BACS lebih rendah daripada Successive Halving? | `1 − |S_metode ∩ S_full|/8`, dihitung pada pasangan tugas-seed yang sama; uji primer H3. |
 
 Semua RQ dapat dijawab oleh log komputasi dan prediksi mentah. RQ2 tidak ditafsirkan sebagai generalisasi ke model, hardware, atau dataset lain.

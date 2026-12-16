@@ -34,7 +34,7 @@ Composing a small subset of pretrained LoRA adapters can adapt a language model 
 
 Parameter-efficient adaptation makes it practical to reuse learned task-specific updates without retraining every parameter of a large language model. LoRA represents an update through low-rank factors, and libraries of task adapters create the possibility of composing knowledge from several sources \citep{hu2022lora,huang2024lorahub}. A practical pipeline must decide which adapters to retain and how to weight them. Both decisions can require repeated evaluations on the few labeled examples available for a new task.
 
-A common but incomplete measure of efficiency is the number of candidate evaluations during screening. The total adaptation cost also includes optimizing composition weights. In our earlier v2 run, uncertainty-aware staged screening reduced selection evaluations but required 114.22 seconds on average, compared with 109.22 seconds for Full Evaluation. The optimizer accounted for roughly half of Full's measured adaptation time. This result motivated a different question: can screening and optimization be allocated as one budget rather than treated as independent stages?
+A common but incomplete measure of efficiency is the number of candidate evaluations during screening. The total adaptation cost also includes warm-start and composition optimization, so a reduction in screening work does not by itself establish a faster pipeline. We therefore compare policies using a shared harness and account for selection, warm-start, optimization, and wall-clock adaptation time together.
 
 We study Budget-Aware Composition Selection (BACS), which estimates top-$k$ retention probabilities from bootstrap resampling of support losses, retains the current mean top-$k$, and reserves compute for a warm start and early-stopped covariance matrix adaptation (CMA). We compare BACS with four policies under a shared harness and report selection cost, warm-start cost, optimizer cost, wall-clock adaptation time, strict exact match (EM), and disagreement with the Full top-$k$ set.
 
@@ -74,7 +74,7 @@ We compare five policies:
   \item \textbf{BACS}: bootstrap top-$k$ retention with cost guard, warm start, and early-stopped CMA.
   \item \textbf{Successive Halving (SH)}: staged support evaluation and deterministic elimination based on partial loss ranking.
   \item \textbf{Random Subset}: select eight adapters without a screening-loss pass, then optimize their composition.
-  \item \textbf{Staged v2}: the paired uncertainty-bound selection policy from the preceding experiment, run under the v3 harness.
+  \item \textbf{Staged confidence-bound}: a paired uncertainty-bound selection policy evaluated under the same harness.
 \end{enumerate}
 
 The configured 4,096 evaluation units are a maximum budget, not equal realized expenditure. Early stopping and policy-specific selection cost produce different totals. We therefore compare observed total costs and do not describe the conditions as iso-cost.
@@ -108,7 +108,7 @@ The original export applied Holm to sign-flip p-values calculated on 36 seed-pai
 \small
 \caption{Mean outcomes over 36 task--seed pairs.}
 \label{tab:main}
-\begin{tabularx}{\linewidth}{lrrrrX}
+\begin{tabularx}{\linewidth}{lrrrr>{\raggedright\arraybackslash}X}
 \toprule
 Policy & Selection & Warm start & Optimizer & Total eval. & Time (s) / strict EM / elim. error \\
 \midrule
@@ -116,13 +116,13 @@ Full Evaluation & 2,048.0 & 64.0 & 544.0 & 2,656.0 & 44.35 / 45.49\% / 0.0000 \\
 BACS & 829.3 & 64.0 & 583.1 & 1,476.4 & 36.19 / 47.71\% / 0.0347 \\
 Successive Halving & 1,024.0 & 64.0 & 525.3 & 1,613.3 & 40.73 / 46.81\% / 0.0313 \\
 Random Subset & 0.0 & 64.0 & 567.1 & 631.1 & 11.42 / 44.86\% / 0.8819 \\
-Staged v2 & 1,558.2 & 64.0 & 474.7 & 2,096.9 & 65.90 / 47.92\% / 0.0000 \\
+Staged confidence-bound & 1,558.2 & 64.0 & 474.7 & 2,096.9 & 65.90 / 47.92\% / 0.0000 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 \noindent\begin{minipage}{\linewidth}\footnotesize Evaluation units are the archived pipeline's reported counts. Total adaptation time excludes test generation. Elimination error is agreement with Full top-eight, not oracle composition quality.\end{minipage}
 
-BACS used 44.4\% fewer reported evaluation units than Full and was 18.4\% faster on average. Its mean strict EM was 2.22 percentage points higher. Random Subset was substantially faster but had high disagreement with Full top-eight. Staged v2 had the highest mean strict EM but the longest adaptation time. The aggregate ranking therefore depends on the cost--quality preference.
+BACS used 44.4\% fewer reported evaluation units than Full and was 18.4\% faster on average. Its mean strict EM was 2.22 percentage points higher. Random Subset was substantially faster but had high disagreement with Full top-eight. Staged confidence-bound had the highest mean strict EM but the longest adaptation time. The aggregate ranking therefore depends on the cost--quality preference.
 
 \subsection{Primary hypotheses}
 
@@ -154,7 +154,7 @@ Maximum peak allocated VRAM was 4,401.9 MB (about 4.30 GiB) across policies, bel
 
 The principal observation is that BACS changes both screening work and optimizer work, producing a lower mean cost than Full in the archived run. Unlike a result based only on the screening counter, the reported total includes warm-start and optimization. Nevertheless, the inferential result for time is not conclusive after task-level Holm correction. The strict-EM result is compatible with non-inferiority under the selected five-point margin, but the corrected p-value is close to the threshold and relies on only six tasks.
 
-The comparison also shows why a single score is inadequate. Random Subset is fastest because it avoids candidate screening, but it often chooses a set unlike Full top-eight. Staged v2 retains the Full top-eight exactly on average in this run and has slightly higher mean strict EM than BACS, but is much slower. BACS lies between these alternatives. Whether that is preferable depends on the application's tolerance for compute, latency, and output quality; this benchmark does not supply an application-specific utility function.
+The comparison also shows why a single score is inadequate. Random Subset is fastest because it avoids candidate screening, but it often chooses a set unlike Full top-eight. Staged confidence-bound retains the Full top-eight exactly on average in this run and has slightly higher mean strict EM than BACS, but is much slower. BACS lies between these alternatives. Whether that is preferable depends on the application's tolerance for compute, latency, and output quality; this benchmark does not supply an application-specific utility function.
 
 The novelty claim is intentionally narrow. Bootstrap retention and budget allocation connect established ideas from racing and black-box optimization. The empirical contribution is to assess their combination for a specific adapter-composition harness and to make total adaptation cost visible. A broader claim would require additional tasks, models, adapter libraries, repeated timing, and stronger analysis of the relation between individual adapter loss and composition quality.
 

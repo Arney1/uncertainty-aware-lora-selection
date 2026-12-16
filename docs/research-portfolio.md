@@ -1,6 +1,6 @@
 ﻿# Portofolio Praktikum Metodologi Penelitian
 
-## Modul 01–14 sesuai panduan; Modul 15 adalah lampiran tambahan untuk penutupan/UAS
+## Modul 01–14 mengikuti panduan; Modul 15 adalah paket UAS
 
 - **Mata kuliah:** Metodologi Penelitian (25TI3102)
 - **Program Studi:** Sarjana Terapan (D4) Teknik Informatika
@@ -11,7 +11,7 @@
 
 > **Status dan batas klaim.** Eksperimen v3 sudah dijalankan di Tesla T4 dan tersimpan dalam arsip `v3-results/uncertainty-aware-lora-selection-20261216T063229Z-1-001.zip` (run signature `8aaf2580bbf314c0`). Hasil utama mengarah pada penghematan biaya dan waktu, tetapi bukti statistik lebih terbatas daripada yang tersirat dalam ringkasan awal. Reanalisis tingkat klaster menggunakan enam tugas sebagai unit inferensi: H1 (waktu) tidak lolos Holm; H2 (non-inferioritas strict EM) lolos tipis; H3 (error eliminasi vs Successive Halving) tidak didukung. Rincian dan skrip koreksi tersedia di `docs/results-v3-analysis.md`, `docs/results-v3-reanalysis.json`, dan `scripts/reanalyze_v3_clusters.py`.
 >
-> Panduan resmi berakhir pada **Modul 14**. Modul 15 di dokumen ini adalah lampiran tambahan yang disusun untuk merapikan refleksi dan berkas UAS—bukan modul resmi atau instruksi baru dari dosen. Gaya tulisan dibuat lugas dan berbasis keputusan/hasil yang dapat diperiksa. Silakan ubah refleksi agar benar-benar mencerminkan pengalaman kedua penyusun; jangan menambahkan pengalaman, review, atau klaim yang tidak terjadi.
+> Modul 15 merangkum pekerjaan UAS: proposal final 5–10 halaman, Research Canvas satu halaman, repositori, dan log evaluasi. Defense dan peer review tidak pernah terlaksana selama praktikum, jadi tidak ada masukan atau revisi pasca-defense yang dapat dilaporkan. Portofolio menyatakan kondisi itu secara terbuka dan tidak mengarang umpan balik.
 
 ---
 
@@ -33,7 +33,7 @@ Prinsip yang dijaga sejak awal: pertanyaan penelitian menentukan metode dan metr
 Pada adaptasi few-shot, sistem dapat menyaring kandidat dan mengoptimalkan komposisi dengan anggaran terbatas. Penghematan harus tampak pada **biaya adaptasi total** dan kualitas test yang tetap dapat diterima, bukan hanya pada penghitung evaluasi seleksi.
 
 ### B. Kondisi aktual dan masalah
-Dengan 64 kandidat dan 32 contoh support, Full Evaluation melakukan 2.048 evaluasi kandidat–contoh sebelum optimasi komposisi. Penyaringan agresif berpotensi menghapus kandidat yang sebenarnya berguna; penyaringan terlalu konservatif dapat menghabiskan waktu tanpa mengurangi biaya total. Hasil v2 memperlihatkan hal itu secara nyata: staged selection menghemat 13% evaluasi seleksi, tetapi rata-rata 4,6% lebih lambat daripada Full karena optimasi CMA-ES masih memakan sekitar separuh biaya. Karena itu v3 menguji alokasi anggaran seleksi–optimasi bersama.
+Dengan 64 kandidat dan 32 contoh support, Full Evaluation melakukan 2.048 evaluasi kandidat–contoh pada tahap seleksi, sebelum biaya warm-start dan optimasi komposisi dihitung. Penyaringan agresif berpotensi menghapus kandidat berguna; penyaringan konservatif dapat menghabiskan waktu tanpa mengurangi biaya total. Karena itu, penelitian ini mengukur seleksi, warm-start, optimasi CMA, waktu adaptasi, dan kualitas test sebagai satu rangkaian, bukan menilai efisiensi dari penghitung seleksi saja.
 
 Masalah ini adalah **masalah metodologis pada benchmark**, bukan klaim bahwa suatu layanan atau kelompok pengguna tertentu saat ini mengalami kerugian terukur. Penelitian tidak mengukur dampak sosial, biaya cloud rupiah, atau beban pengguna akhir.
 
@@ -42,8 +42,7 @@ Masalah ini adalah **masalah metodologis pada benchmark**, bukan klaim bahwa sua
 | Bukti | Temuan | Batas klaim |
 |---|---|---|
 | Perhitungan desain | `64 × 32 = 2.048` evaluasi kandidat–support pada seleksi penuh. | Jumlah operasi, bukan pengukuran waktu dengan sendirinya. |
-| Hasil v2 pada Colab T4 | Full 109,22 detik; Uncertainty Staged 114,22 detik. CMA menyumbang sekitar 52% waktu Full. | Empat tugas × lima seed; hasil v2 berbeda dari run v3. |
-| Hasil v3 pada Tesla T4 | BACS 36,19 detik vs Full 44,35 detik; BACS strict EM 47,71% vs Full 45,49%. | Enam tugas × enam seed; statistik diklaster pada enam tugas, dan waktu tidak diulang beberapa kali pada kondisi identik. |
+| Hasil benchmark | BACS: 1.476 evaluasi total, 36,19 detik, strict EM 47,71%; Full: 2.656 evaluasi, 44,35 detik, strict EM 45,49%. | Rerata deskriptif dari enam tugas × enam seed; H1 waktu tidak didukung setelah koreksi Holm pada enam klaster, dan waktu tidak diulang pada kondisi identik. |
 | Literatur LoraHub | Ablasi pre-filter loss pada *Reasoning about Colored Objects* turun dari 40,0% menjadi 33,3%, walaupun rerata BBH di tabel ablasi naik tipis 34,7% menjadi 35,4%. | Ini ablasi robustness; pipeline utama LoraHub memilih kandidat secara acak. Bukan benchmark waktu adaptasi terkontrol. |
 
 ---
@@ -55,7 +54,7 @@ Masalah ini adalah **masalah metodologis pada benchmark**, bukan klaim bahwa sua
 | RQ | Pertanyaan | Indikator dan cara menjawab |
 |---|---|---|
 | **RQ1 – efisiensi dan kualitas** | Bagaimana perbedaan waktu adaptasi total dan strict EM BACS terhadap Full Evaluation pada `M=64`, `k=8`, `Ns=32`? | Selisih waktu dan strict EM, CI klaster, serta uji sign-flip pada rerata enam tugas. |
-| **RQ2 – trade-off biaya** | Bagaimana BACS bertukar biaya evaluasi, waktu, strict EM, dan error eliminasi dibanding SH, Random Subset, dan Staged v2? | Evaluasi seleksi + warm-start + optimasi, detik, strict EM, dan ketidakcocokan Top-8. Analisis utama bersifat deskriptif/eksploratif di luar tiga hipotesis primer. |
+| **RQ2 – trade-off biaya** | Bagaimana BACS bertukar biaya evaluasi, waktu, strict EM, dan error eliminasi dibanding SH, Random Subset, dan Staged confidence-bound? | Evaluasi seleksi + warm-start + optimasi, detik, strict EM, dan ketidakcocokan Top-8. Analisis utama bersifat deskriptif/eksploratif di luar tiga hipotesis primer. |
 | **RQ3 – retensi kandidat** | Apakah error eliminasi BACS lebih rendah daripada Successive Halving? | `1 − |S_metode ∩ S_full|/8`, dihitung pada pasangan tugas-seed yang sama; uji primer H3. |
 
 Semua RQ dapat dijawab oleh log komputasi dan prediksi mentah. RQ2 tidak ditafsirkan sebagai generalisasi ke model, hardware, atau dataset lain.
@@ -115,7 +114,7 @@ Literatur ini memperlihatkan tiga kelompok keputusan yang sering dibahas terpisa
 
 ### Pernyataan kontribusi
 
-Penelitian mengimplementasikan Budget-Aware Composition Selection (BACS): kandidat dievaluasi bertahap, peluang retensi Top-8 diperkirakan dengan bootstrap, dan anggaran yang tersisa dipakai untuk warm-start serta optimasi CMA yang dapat berhenti dini. Kontribusi empirisnya adalah membandingkan biaya total, strict EM, penggunaan VRAM, dan error eliminasi dengan Full, Successive Halving, Random Subset, dan Staged v2 pada enam tugas BBH. Hasil v3 mendukung trade-off yang menarik, tetapi tidak membuktikan seluruh hipotesis dan tidak memberikan jaminan teoretis false-elimination.
+Penelitian mengimplementasikan Budget-Aware Composition Selection (BACS): kandidat dievaluasi bertahap, peluang retensi Top-8 diperkirakan dengan bootstrap, dan anggaran yang tersisa dipakai untuk warm-start serta optimasi CMA yang dapat berhenti dini. Kontribusi empirisnya adalah membandingkan biaya total, strict EM, penggunaan VRAM, dan error eliminasi dengan Full, Successive Halving, Random Subset, dan Staged confidence-bound pada enam tugas BBH. Hasil mendukung pembahasan trade-off, tetapi tidak membuktikan seluruh hipotesis dan tidak memberikan jaminan teoretis false-elimination.
 
 ---
 
@@ -123,7 +122,7 @@ Penelitian mengimplementasikan Budget-Aware Composition Selection (BACS): kandid
 
 | Variabel | Peran | Operasionalisasi |
 |---|---|---|
-| Kebijakan seleksi | Bebas/kategorikal | Full Evaluation, BACS, Successive Halving, Random Subset, Staged v2. |
+| Kebijakan seleksi | Bebas/kategorikal | Full Evaluation, BACS, Successive Halving, Random Subset, Staged confidence-bound. |
 | Pustaka kandidat `M` | Kontrol utama | 64 adapter LoRA kompatibel dengan `google/flan-t5-large`; daftar, revision dan hash manifest dicatat. |
 | Ukuran komposisi `k` | Kontrol | 8 adapter per kebijakan. |
 | Support `Ns` | Kontrol utama | 32 contoh per tugas-run; digunakan seleksi, warm-start dan optimasi. |
@@ -134,7 +133,7 @@ Penelitian mengimplementasikan Budget-Aware Composition Selection (BACS): kandid
 | Peak VRAM | Terikat sumber daya | `torch.cuda.max_memory_allocated()`; maksimum yang tercatat dilaporkan terhadap ambang 8.192 MB, bukan kapasitas fisik. |
 | Model, presisi, hardware, data | Kontrol | FLAN-T5-large, FP16, Tesla T4, revisi dataset terkunci, test fold sama untuk seluruh kebijakan pada pasangan task-seed. |
 
-**Instrumen:** notebook v3, PyTorch/Transformers/PEFT, Nevergrad CMA, penghitung evaluasi, timer tersinkron CUDA, pencatat VRAM, log optimizer, split manifest, dan prediksi JSONL. RQ2 tidak lagi memakai eksperimen OFAT v2; sensitivitas v3 dilaporkan melalui ablation budget dan komponen sebagai hasil eksploratif.
+**Instrumen:** notebook v3, PyTorch/Transformers/PEFT, Nevergrad CMA, penghitung evaluasi, timer tersinkron CUDA, pencatat VRAM, log optimizer, split manifest, dan prediksi JSONL. Analisis sensitivitas dilakukan melalui ablation budget dan komponen; hasilnya bersifat eksploratif dan tidak menggantikan inferensi primer.
 
 ---
 
@@ -161,7 +160,7 @@ Dataset BBH + manifest 64 adapter
              ↓
   6 tugas × 6 seed; support/test disjoint per run
              ↓
- Full | BACS | Successive Halving | Random | Staged v2
+ Full | BACS | Successive Halving | Random | Staged confidence-bound
              ↓
   warm-start + optimasi CMA (maksimum 64; dapat berhenti dini)
              ↓
@@ -178,9 +177,9 @@ Dataset BBH + manifest 64 adapter
 | BACS | 1.476,4 | 36,19 | 47,71% | 0,0347 |
 | Successive Halving | 1.613,3 | 40,73 | 46,81% | 0,0313 |
 | Random Subset | 631,1 | 11,42 | 44,86% | 0,8819 |
-| Staged v2 | 2.096,9 | 65,90 | 47,92% | 0,000 |
+| Staged confidence-bound | 2.096,9 | 65,90 | 47,92% | 0,000 |
 
-Hasil bukan “semua hipotesis berhasil”: Random paling cepat; Staged v2 sedikit lebih tinggi strict EM; BACS tidak mengalahkan SH pada error Top-8 secara statistik.
+Hasil bukan “semua hipotesis berhasil”: Random paling cepat; Staged confidence-bound sedikit lebih tinggi strict EM; BACS tidak mengalahkan SH pada error Top-8 secara statistik.
 
 ---
 
@@ -246,7 +245,7 @@ Tidak ada klaim “bebas leakage” atau “bebas bias”. Yang dapat dinyatakan
 |---:|---|---|
 | 1 | Topik | Seleksi adapter LoRA untuk komposisi model bahasa few-shot. |
 | 2 | Masalah | Seleksi kandidat menghabiskan biaya; pruning terlalu dini dapat membuang adapter berguna. |
-| 3 | Bukti | v2 Staged 114,22 s vs Full 109,22 s; v3 BACS 36,19 s vs Full 44,35 s pada benchmark masing-masing. |
+| 3 | Bukti | BACS 36,19 s vs Full 44,35 s secara deskriptif pada benchmark ini; uji tingkat tugas tidak mendukung H1 setelah Holm. |
 | 4 | Tujuan | Menilai trade-off biaya total dan strict EM BACS pada BBH. |
 | 5 | RQ | Perbedaan waktu/EM; trade-off biaya; error eliminasi terhadap SH. |
 | 6 | Literatur | LoraHub, LoraRetriever, LoRA-Flow, Arrow, Transformer², TIES, AdapterSoup, Polytropon, BBH, LoRA; LoRAuter sebagai preprint terbaru. |
@@ -269,14 +268,7 @@ Tidak ada klaim “bebas leakage” atau “bebas bias”. Yang dapat dinyatakan
 
 ### B. Log peer-review
 
-Panduan meminta review sejawat. **Tidak ada identitas reviewer, tanggal, atau catatan review yang dapat diverifikasi di artefak saat ini.** Tabel berikut adalah lembar kerja untuk diisi setelah review sungguhan, bukan bukti bahwa review telah terjadi.
-
-| Kriteria | Status setelah review | Catatan reviewer/tindak lanjut |
-|---|---|---|
-| Masalah didukung bukti? | Belum diisi | Nama/NIM reviewer: __________; tanggal: __________ |
-| RQ selaras dengan metode? | Belum diisi | ______________________________________________ |
-| Gap dan kontribusi dirumuskan hati-hati? | Belum diisi | ______________________________________________ |
-| Risiko leakage/ketergantungan dipahami? | Belum diisi | ______________________________________________ |
+Panduan meminta review sejawat, tetapi **peer review tidak pernah terlaksana selama praktikum**. Tidak ada sesi, reviewer, tanggal, atau umpan balik untuk dicatat. Karena itu, bagian ini mencatat bahwa persyaratan tersebut tidak terlaksana; tidak ada review fiktif yang ditambahkan.
 
 ---
 
@@ -296,13 +288,13 @@ Penelitian ini menguji Budget-Aware Composition Selection (BACS), yaitu kebijaka
 
 #### 1.1 Latar belakang
 
-Komposisi LoRA memberi cara untuk memakai kembali adapter yang sudah dilatih ketika model menghadapi tugas baru. Dalam setup few-shot, beberapa contoh berlabel dipakai untuk memilih kandidat dan mengatur bobot komposisi tanpa melatih ulang seluruh model dasar. Tahap seleksi dan tahap optimasi sama-sama memerlukan evaluasi model. Karena itu penghematan di seleksi belum tentu mengurangi waktu adaptasi total.
+Komposisi LoRA memberi cara untuk memakai kembali adapter yang sudah dilatih ketika model menghadapi tugas baru. Dalam setup few-shot, beberapa contoh berlabel dipakai untuk memilih kandidat dan mengatur bobot komposisi tanpa melatih ulang seluruh model dasar. Tahap seleksi, warm-start, dan optimasi komposisi sama-sama memakai komputasi. Karena itu efisiensi perlu dinilai dari keseluruhan adaptasi, bukan dari jumlah evaluasi seleksi saja.
 
-Eksperimen v2 pada FLAN-T5-large memperlihatkan masalah tersebut: Uncertainty Staged memakai lebih sedikit evaluasi seleksi daripada Full, tetapi lebih lambat secara total (114,22 vs 109,22 detik). Rerata CMA menyumbang sekitar 52% waktu Full. Ini menjadi alasan v3 menguji **Budget-Aware Composition Selection (BACS)**, yang mengalokasikan biaya di antara seleksi, warm-start, dan optimasi CMA. Hasil v3 memberi gambaran awal yang lebih baik: BACS memakai rata-rata 1.476 evaluasi total dan 36,19 detik, sedangkan Full memakai 2.656 evaluasi dan 44,35 detik; strict EM masing-masing 47,71% dan 45,49%. Namun uji klaster enam tugas tidak mendukung seluruh hipotesis.
+Penelitian ini menguji **Budget-Aware Composition Selection (BACS)**, yang mengalokasikan biaya antara seleksi adapter, warm-start, dan optimasi CMA. Secara deskriptif, BACS memakai rata-rata 1.476 evaluasi total dan 36,19 detik, sedangkan Full memakai 2.656 evaluasi dan 44,35 detik; strict EM masing-masing 47,71% dan 45,49%. Namun uji klaster enam tugas tidak mendukung seluruh hipotesis, sehingga temuan harus dibaca sebagai trade-off terbatas, bukan bukti keunggulan umum.
 
 #### 1.2 Rumusan masalah dan RQ
 
-Masalah yang diteliti adalah cara mengurangi biaya adaptasi total tanpa menurunkan kualitas test secara bermakna. RQ1 membandingkan waktu dan strict EM BACS terhadap Full; RQ2 memetakan trade-off biaya, EM, dan error eliminasi terhadap SH, Random Subset, dan Staged v2; RQ3 menguji apakah error Top-8 BACS lebih rendah daripada SH.
+Masalah yang diteliti adalah cara mengurangi biaya adaptasi total tanpa menurunkan kualitas test secara bermakna. RQ1 membandingkan waktu dan strict EM BACS terhadap Full; RQ2 memetakan trade-off biaya, EM, dan error eliminasi terhadap SH, Random Subset, dan Staged confidence-bound; RQ3 menguji apakah error Top-8 BACS lebih rendah daripada SH.
 
 #### 1.3 Tujuan dan manfaat
 
@@ -336,9 +328,9 @@ Dataset `lukaemon/bbh` revisi `982bb89fd79532a8ac676a61fc42eb1aeec63f99` mencaku
 
 #### 3.2 Perlakuan dan metrik
 
-Kebijakan yang dibandingkan ialah Full Evaluation, BACS, Successive Halving, Random Subset, dan Staged v2. Biaya dilaporkan sebagai evaluasi seleksi, warm-start, optimasi, total evaluasi dan total waktu adaptasi. Kualitas utama adalah strict EM; error eliminasi adalah ketidaksesuaian subset terpilih terhadap Top-8 Full. Penggunaan puncak VRAM diukur terpisah dari kapasitas fisik GPU.
+Kebijakan yang dibandingkan ialah Full Evaluation, BACS, Successive Halving, Random Subset, dan Staged confidence-bound. Biaya dilaporkan sebagai evaluasi seleksi, warm-start, optimasi, total evaluasi dan total waktu adaptasi. Kualitas utama adalah strict EM; error eliminasi adalah ketidaksesuaian subset terpilih terhadap Top-8 Full. Penggunaan puncak VRAM diukur terpisah dari kapasitas fisik GPU.
 
-**Rincian perlakuan.** Full mengevaluasi seluruh 64 adapter pada seluruh support. SH membagi support bertahap dan memangkas kandidat berdasarkan loss. Random Subset memilih delapan kandidat tanpa seleksi loss. Staged v2 memakai paired confidence-bound pruning. BACS memakai retensi Top-8 bootstrap dan warm-start, lalu menjalankan CMA dengan budget maksimum 64 iterasi, patience 8, serta ambang perubahan objektif $10^{-3}$. Semua metode memakai model dasar, komposisi delapan adapter, dan harness yang sama. Pemakaian aktual tidak sama: early-stop dapat menghentikan optimizer sebelum batas maksimum. Oleh sebab itu, `4.096` adalah ceiling anggaran konfigurasi dan bukan biaya realisasi yang disamakan antarkebijakan.
+**Rincian perlakuan.** Full mengevaluasi seluruh 64 adapter pada seluruh support. SH membagi support bertahap dan memangkas kandidat berdasarkan loss. Random Subset memilih delapan kandidat tanpa seleksi loss. Staged confidence-bound memakai paired confidence-bound pruning. BACS memakai retensi Top-8 bootstrap dan warm-start, lalu menjalankan CMA dengan budget maksimum 64 iterasi, patience 8, serta ambang perubahan objektif $10^{-3}$. Semua metode memakai model dasar, komposisi delapan adapter, dan harness yang sama. Pemakaian aktual tidak sama: early-stop dapat menghentikan optimizer sebelum batas maksimum. Oleh sebab itu, `4.096` adalah ceiling anggaran konfigurasi dan bukan biaya realisasi yang disamakan antarkebijakan.
 
 **Analisis primer.** Untuk setiap kebijakan, waktu adaptasi adalah seleksi + warm-start + optimasi; waktu generasi test dikecualikan. Strict EM dihitung pada 40 item test per seed. H1 memakai selisih waktu BACS–Full; H2 memakai selisih strict EM mentah dengan margin non-inferioritas lima poin; H3 memakai selisih error eliminasi BACS–SH. Karena enam seed tersarang dalam masing-masing tugas, inferensi primer dirangkum pada enam rerata tugas. P-value exact sign-flip atas enam tugas dikoreksi Holm. Interval bootstrap klaster 90%/95% dilaporkan, dengan catatan bahwa enam klaster menghasilkan interval yang rapuh. Analisis item-level dan ablation tidak menggantikan inferensi tingkat tugas.
 
@@ -350,11 +342,11 @@ Kebijakan yang dibandingkan ialah Full Evaluation, BACS, Successive Halving, Ran
 | BACS | 1.476,4 | 36,19 | 47,71% | 0,0347 |
 | SH | 1.613,3 | 40,73 | 46,81% | 0,0313 |
 | Random | 631,1 | 11,42 | 44,86% | 0,8819 |
-| Staged v2 | 2.096,9 | 65,90 | 47,92% | 0,000 |
+| Staged confidence-bound | 2.096,9 | 65,90 | 47,92% | 0,000 |
 
 Dengan enam tugas sebagai klaster, H1 memiliki selisih waktu −8,16 detik dan CI bootstrap 95% [−14,48; −1,54], tetapi sign-flip eksak menghasilkan `p=0,0625`, Holm `p=0,125`; H1 tidak didukung setelah koreksi. Untuk H2, BACS unggul +2,22 poin strict EM; CI bootstrap 90% selisih mentah [+0,69; +3,89], task-level exact sign-flip untuk margin non-inferioritas memberi `p=0,015625`, Holm `p=0,046875`. H2 didukung tipis hanya dalam batas enam tugas ini. H3 tidak didukung: error eliminasi BACS sedikit lebih besar daripada SH, selisih +0,00347, Holm `p=0,6875`.
 
-**Pembacaan antar-kebijakan.** Random Subset adalah yang tercepat (11,42 detik) tetapi memiliki error eliminasi rata-rata 0,8819, sehingga ia menghemat waktu dengan mengambil subset yang jarang sama dengan Top-8 Full. BACS lebih cepat daripada SH secara deskriptif (36,19 vs 40,73 detik) dan strict EM-nya lebih tinggi (47,71% vs 46,81%), tetapi error eliminasi BACS sedikit lebih tinggi (0,0347 vs 0,0313). Staged v2 memiliki strict EM rata-rata tertinggi, 47,92%, tetapi waktu 65,90 detik. Tidak ada satu kebijakan yang mendominasi seluruh metrik.
+**Pembacaan antar-kebijakan.** Random Subset adalah yang tercepat (11,42 detik) tetapi memiliki error eliminasi rata-rata 0,8819, sehingga ia menghemat waktu dengan mengambil subset yang jarang sama dengan Top-8 Full. BACS lebih cepat daripada SH secara deskriptif (36,19 vs 40,73 detik) dan strict EM-nya lebih tinggi (47,71% vs 46,81%), tetapi error eliminasi BACS sedikit lebih tinggi (0,0347 vs 0,0313). Staged confidence-bound memiliki strict EM rata-rata tertinggi, 47,92%, tetapi waktu 65,90 detik. Tidak ada satu kebijakan yang mendominasi seluruh metrik.
 
 **Catatan VRAM.** Alokasi puncak maksimum lintas kebijakan adalah 4.401,9 MB, sekitar 4,30 GiB, pada Tesla T4. Angka ini di bawah ambang pelaporan 8.192 MB; ambang tersebut tidak diterapkan sebagai batas eksekusi. T4 dilaporkan memiliki kapasitas sekitar 14,56 GiB.
 
@@ -387,7 +379,7 @@ Replikasi berikutnya sebaiknya mengarsipkan kode/commit sebelum run, pilot task-
 
 ## Lembar Kerja Modul 14: Simulasi Presentasi dan Defense
 
-**Rencana alokasi:** 7 slide inti, sekitar 10 menit presentasi, lalu 10 menit tanya jawab. Sesuaikan dengan batas dosen/panel.
+**Rencana simulasi:** 7 slide inti, sekitar 10 menit presentasi, lalu 10 menit tanya jawab. Ini adalah bahan latihan, bukan bukti bahwa defense berlangsung. Tidak ada sesi defense formal selama praktikum, sehingga tidak ada masukan panel yang dapat dirangkum.
 
 ### Slide 1 — Judul dan identitas
 
@@ -395,7 +387,7 @@ Budget-Aware Composition Selection untuk Adaptasi Few-Shot Berbasis LoRA. Arkan 
 
 ### Slide 2 — Masalah dan bukti
 
-Seleksi penuh berarti 2.048 evaluasi kandidat–support sebelum optimasi. v2 menunjukkan penghematan seleksi tidak otomatis menghemat waktu total: Staged 114,22 s vs Full 109,22 s. Pertanyaan v3: apakah alokasi anggaran seleksi–optimasi lebih baik?
+Seleksi penuh berarti 2.048 evaluasi kandidat–support sebelum optimasi. Karena warm-start dan CMA juga memerlukan komputasi, slide ini mengajukan pertanyaan apakah alokasi anggaran antara seleksi dan optimasi dapat menekan biaya total tanpa menurunkan kualitas test.
 
 ### Slide 3 — RQ dan hipotesis
 
@@ -427,29 +419,36 @@ BACS memberi trade-off menarik pada setup ini, belum cukup untuk generalisasi. S
 
 ---
 
-## Modul 15 (Tambahan): Refleksi, Revisi UAS, dan Penutupan Portofolio
+## Lembar Kerja Modul 15: UAS — Proposal Final, Refleksi, dan Penutupan Portofolio
 
-> Modul ini **tidak tercantum** di buku panduan. Panduan resmi menyebut pengumpulan UAS minggu ke-16 berupa mini proposal final 5–10 halaman yang direvisi setelah defense, Research Canvas satu halaman, tautan repositori, dan log evaluasi. Bagian ini hanya membantu menyiapkan berkas penutup.
+> Modul 15 adalah lembar kerja **UAS**. Paket ini memuat proposal final 5–10 halaman, Research Canvas satu halaman, repositori, dan log evaluasi. Defense maupun peer review tidak pernah terlaksana selama praktikum; karena itu, proposal ini bukan revisi pasca-defense dan tidak ada umpan balik panel/reviewer yang diklaim.
 
-### A. Catatan refleksi kelompok — draf untuk divalidasi penulis
+### A. Ringkasan berkas UAS
 
-Pada v2, kami awalnya menganggap pengurangan jumlah evaluasi seleksi sebagai tanda efisiensi. Setelah komponen CMA dipisahkan, penghematan itu tidak terlihat pada waktu total. Karena itu v3 tidak hanya mengubah aturan seleksi; ia membatasi dan mengalokasikan ulang biaya pada warm-start serta optimasi. Hasil v3 lebih baik pada waktu rata-rata dan strict EM dibanding Full, tetapi uji yang menghormati enam klaster tugas tidak menguatkan semua hipotesis. Ini mengubah kesimpulan kami dari “metode berhasil” menjadi “trade-off ini layak diuji lagi, sementara klaim efisiensi dan retensi masih terbatas.”
+| Luaran | Lokasi/status |
+|---|---|
+| Proposal final 5–10 halaman | PDF Modul 13 berisi proposal pasca-eksperimen sepanjang 6 halaman. Tidak ada revisi pasca-defense karena defense tidak berlangsung. |
+| Research Canvas satu halaman | `docs/canvas/Research-Canvas-1-Halaman.pdf`. |
+| Repositori dan artefak | Folder proyek ini memuat kode, analisis, dan sumber dokumen; tautan repositori publik belum dicantumkan di berkas ini. Tambahkan tautan yang benar-benar dapat diakses sebelum pengumpulan. |
+| Log evaluasi | Arsip run v3 dan analisis tersimpan di `v3-results/` dan `docs/results-v3-analysis.md`. Metadata mencatat `git_commit: null`, jadi keterkaitan run dengan commit kode belum dapat diverifikasi. |
+| Catatan defense dan peer review | Defense dan peer review tidak pernah terlaksana selama praktikum. Tidak ada masukan atau revisi pasca-kegiatan untuk dilaporkan. |
 
-**Pemeriksaan penulis:** tambahkan satu atau dua contoh keputusan yang benar-benar dibuat kelompok, bagian kerja masing-masing anggota, dan perubahan setelah masukan dosen/reviewer. Jangan mempertahankan kalimat ini jika tidak sesuai pengalaman kelompok.
+### B. Catatan refleksi kelompok — draf untuk divalidasi penulis
 
-### B. Log revisi setelah defense
+Hal yang perlu dijaga saat membaca hasil ini adalah tidak menyamakan lebih sedikit evaluasi seleksi dengan adaptasi yang pasti lebih efisien. Pada run ini BACS mencatat rerata evaluasi dan waktu lebih rendah daripada Full, tetapi setelah enam tugas dipakai sebagai unit inferensi, hipotesis pengurangan waktu tidak lolos koreksi Holm. Non-inferioritas strict EM hanya didukung tipis, sementara keunggulan error eliminasi terhadap Successive Halving tidak terbukti. Kesimpulan yang didukung data adalah trade-off ini layak diuji lebih luas, bukan bahwa BACS sudah unggul.
 
-| Tanggal | Masukan panel/reviewer yang benar-benar diterima | Perubahan yang dilakukan | Status |
-|---|---|---|---|
-| __________ | __________________________________ | __________________________________ | Belum diisi |
-| __________ | __________________________________ | __________________________________ | Belum diisi |
+Defense dan peer review tidak berlangsung. Karena itu, refleksi ini terbatas pada hasil eksperimen dan tidak mengklaim adanya masukan panel, review sejawat, atau revisi setelah defense.
+
+### B. Catatan defense dan peer review
+
+Tidak ada sesi defense formal maupun peer review selama praktikum. Tidak ada masukan panel/reviewer atau perubahan pasca-defense yang dapat dicatat.
 
 ### C. Checklist UAS
 
-- [ ] Mini proposal/naskah final 5–10 halaman disesuaikan dengan format mata kuliah.
-- [ ] Research Canvas 22 komponen diringkas menjadi satu halaman.
-- [ ] Log peer-review memuat nama/tanggal/catatan dari review yang benar-benar berlangsung.
-- [ ] Hasil v3 dan reanalisis tingkat tugas konsisten di semua berkas.
+- [x] Proposal Modul 13 tersedia dalam PDF 6 halaman.
+- [x] Research Canvas 22 komponen tersedia dalam PDF satu halaman.
+- Defense dan peer review tidak terlaksana; tidak ada umpan balik atau revisi pasca-defense yang diklaim.
+- [x] Hasil v3 dan reanalisis tingkat tugas konsisten di semua berkas.
 - [ ] Repo/tautan tersedia dan dapat diakses; tidak memuat bobot/data yang lisensinya belum jelas.
 - [ ] Identitas/NIM hanya dipublikasikan dengan persetujuan penyusun.
 - [ ] Pernyataan penggunaan alat bantu dan pembagian kontribusi sesuai kebijakan kampus dan fakta.

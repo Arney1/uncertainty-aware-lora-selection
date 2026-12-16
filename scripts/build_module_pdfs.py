@@ -15,12 +15,12 @@ CHROME = Path("/usr/bin/chromium")
 
 def main() -> int:
     text = PORTFOLIO.read_text(encoding="utf-8")
-    heading = re.compile(r"^## (Lembar Kerja Modul (\d{2}):|Modul 15 \(Tambahan\):).*?$", re.MULTILINE)
+    heading = re.compile(r"^## Lembar Kerja Modul (\d{2}):.*?$", re.MULTILINE)
     matches = list(heading.finditer(text))
     modules = []
     for index, match in enumerate(matches):
         end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
-        number = 15 if match.group(1).startswith("Modul 15") else int(match.group(2))
+        number = int(match.group(1))
         body = text[match.start():end].strip()
         title = re.sub(r"^## ", "", body.splitlines()[0]).strip()
         modules.append((number, title, body))

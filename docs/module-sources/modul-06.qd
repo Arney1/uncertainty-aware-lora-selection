@@ -10,7 +10,7 @@
 
 | Variabel | Peran | Operasionalisasi |
 |---|---|---|
-| Kebijakan seleksi | Bebas/kategorikal | Full Evaluation, BACS, Successive Halving, Random Subset, Staged v2. |
+| Kebijakan seleksi | Bebas/kategorikal | Full Evaluation, BACS, Successive Halving, Random Subset, Staged confidence-bound. |
 | Pustaka kandidat `M` | Kontrol utama | 64 adapter LoRA kompatibel dengan `google/flan-t5-large`; daftar, revision dan hash manifest dicatat. |
 | Ukuran komposisi `k` | Kontrol | 8 adapter per kebijakan. |
 | Support `Ns` | Kontrol utama | 32 contoh per tugas-run; digunakan seleksi, warm-start dan optimasi. |
@@ -21,6 +21,6 @@
 | Peak VRAM | Terikat sumber daya | `torch.cuda.max_memory_allocated()`; maksimum yang tercatat dilaporkan terhadap ambang 8.192 MB, bukan kapasitas fisik. |
 | Model, presisi, hardware, data | Kontrol | FLAN-T5-large, FP16, Tesla T4, revisi dataset terkunci, test fold sama untuk seluruh kebijakan pada pasangan task-seed. |
 
-**Instrumen:** notebook v3, PyTorch/Transformers/PEFT, Nevergrad CMA, penghitung evaluasi, timer tersinkron CUDA, pencatat VRAM, log optimizer, split manifest, dan prediksi JSONL. RQ2 tidak lagi memakai eksperimen OFAT v2; sensitivitas v3 dilaporkan melalui ablation budget dan komponen sebagai hasil eksploratif.
+**Instrumen:** notebook v3, PyTorch/Transformers/PEFT, Nevergrad CMA, penghitung evaluasi, timer tersinkron CUDA, pencatat VRAM, log optimizer, split manifest, dan prediksi JSONL. Analisis sensitivitas dilakukan melalui ablation budget dan komponen; hasilnya bersifat eksploratif dan tidak menggantikan inferensi primer.
 
 ---

@@ -14,7 +14,7 @@
 |---:|---|---|
 | 1 | Topik | Seleksi adapter LoRA untuk komposisi model bahasa few-shot. |
 | 2 | Masalah | Seleksi kandidat menghabiskan biaya; pruning terlalu dini dapat membuang adapter berguna. |
-| 3 | Bukti | v2 Staged 114,22 s vs Full 109,22 s; v3 BACS 36,19 s vs Full 44,35 s pada benchmark masing-masing. |
+| 3 | Bukti | BACS 36,19 s vs Full 44,35 s secara deskriptif pada benchmark ini; uji tingkat tugas tidak mendukung H1 setelah Holm. |
 | 4 | Tujuan | Menilai trade-off biaya total dan strict EM BACS pada BBH. |
 | 5 | RQ | Perbedaan waktu/EM; trade-off biaya; error eliminasi terhadap SH. |
 | 6 | Literatur | LoraHub, LoraRetriever, LoRA-Flow, Arrow, Transformer², TIES, AdapterSoup, Polytropon, BBH, LoRA; LoRAuter sebagai preprint terbaru. |
@@ -37,13 +37,6 @@
 
 ### B. Log peer-review
 
-Panduan meminta review sejawat. **Tidak ada identitas reviewer, tanggal, atau catatan review yang dapat diverifikasi di artefak saat ini.** Tabel berikut adalah lembar kerja untuk diisi setelah review sungguhan, bukan bukti bahwa review telah terjadi.
-
-| Kriteria | Status setelah review | Catatan reviewer/tindak lanjut |
-|---|---|---|
-| Masalah didukung bukti? | Belum diisi | Nama/NIM reviewer: __________; tanggal: __________ |
-| RQ selaras dengan metode? | Belum diisi | ______________________________________________ |
-| Gap dan kontribusi dirumuskan hati-hati? | Belum diisi | ______________________________________________ |
-| Risiko leakage/ketergantungan dipahami? | Belum diisi | ______________________________________________ |
+Panduan meminta review sejawat, tetapi **peer review tidak pernah terlaksana selama praktikum**. Tidak ada sesi, reviewer, tanggal, atau umpan balik untuk dicatat. Karena itu, bagian ini mencatat bahwa persyaratan tersebut tidak terlaksana; tidak ada review fiktif yang ditambahkan.
 
 ---

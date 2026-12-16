@@ -22,13 +22,13 @@ Penelitian ini menguji Budget-Aware Composition Selection (BACS), yaitu kebijaka
 
 #### 1.1 Latar belakang
 
-Komposisi LoRA memberi cara untuk memakai kembali adapter yang sudah dilatih ketika model menghadapi tugas baru. Dalam setup few-shot, beberapa contoh berlabel dipakai untuk memilih kandidat dan mengatur bobot komposisi tanpa melatih ulang seluruh model dasar. Tahap seleksi dan tahap optimasi sama-sama memerlukan evaluasi model. Karena itu penghematan di seleksi belum tentu mengurangi waktu adaptasi total.
+Komposisi LoRA memberi cara untuk memakai kembali adapter yang sudah dilatih ketika model menghadapi tugas baru. Dalam setup few-shot, beberapa contoh berlabel dipakai untuk memilih kandidat dan mengatur bobot komposisi tanpa melatih ulang seluruh model dasar. Tahap seleksi, warm-start, dan optimasi komposisi sama-sama memakai komputasi. Karena itu efisiensi perlu dinilai dari keseluruhan adaptasi, bukan dari jumlah evaluasi seleksi saja.
 
-Eksperimen v2 pada FLAN-T5-large memperlihatkan masalah tersebut: Uncertainty Staged memakai lebih sedikit evaluasi seleksi daripada Full, tetapi lebih lambat secara total (114,22 vs 109,22 detik). Rerata CMA menyumbang sekitar 52% waktu Full. Ini menjadi alasan v3 menguji **Budget-Aware Composition Selection (BACS)**, yang mengalokasikan biaya di antara seleksi, warm-start, dan optimasi CMA. Hasil v3 memberi gambaran awal yang lebih baik: BACS memakai rata-rata 1.476 evaluasi total dan 36,19 detik, sedangkan Full memakai 2.656 evaluasi dan 44,35 detik; strict EM masing-masing 47,71% dan 45,49%. Namun uji klaster enam tugas tidak mendukung seluruh hipotesis.
+Penelitian ini menguji **Budget-Aware Composition Selection (BACS)**, yang mengalokasikan biaya antara seleksi adapter, warm-start, dan optimasi CMA. Secara deskriptif, BACS memakai rata-rata 1.476 evaluasi total dan 36,19 detik, sedangkan Full memakai 2.656 evaluasi dan 44,35 detik; strict EM masing-masing 47,71% dan 45,49%. Namun uji klaster enam tugas tidak mendukung seluruh hipotesis, sehingga temuan harus dibaca sebagai trade-off terbatas, bukan bukti keunggulan umum.
 
 #### 1.2 Rumusan masalah dan RQ
 
-Masalah yang diteliti adalah cara mengurangi biaya adaptasi total tanpa menurunkan kualitas test secara bermakna. RQ1 membandingkan waktu dan strict EM BACS terhadap Full; RQ2 memetakan trade-off biaya, EM, dan error eliminasi terhadap SH, Random Subset, dan Staged v2; RQ3 menguji apakah error Top-8 BACS lebih rendah daripada SH.
+Masalah yang diteliti adalah cara mengurangi biaya adaptasi total tanpa menurunkan kualitas test secara bermakna. RQ1 membandingkan waktu dan strict EM BACS terhadap Full; RQ2 memetakan trade-off biaya, EM, dan error eliminasi terhadap SH, Random Subset, dan Staged confidence-bound; RQ3 menguji apakah error Top-8 BACS lebih rendah daripada SH.
 
 #### 1.3 Tujuan dan manfaat
 
@@ -62,9 +62,9 @@ Dataset `lukaemon/bbh` revisi `982bb89fd79532a8ac676a61fc42eb1aeec63f99` mencaku
 
 #### 3.2 Perlakuan dan metrik
 
-Kebijakan yang dibandingkan ialah Full Evaluation, BACS, Successive Halving, Random Subset, dan Staged v2. Biaya dilaporkan sebagai evaluasi seleksi, warm-start, optimasi, total evaluasi dan total waktu adaptasi. Kualitas utama adalah strict EM; error eliminasi adalah ketidaksesuaian subset terpilih terhadap Top-8 Full. Penggunaan puncak VRAM diukur terpisah dari kapasitas fisik GPU.
+Kebijakan yang dibandingkan ialah Full Evaluation, BACS, Successive Halving, Random Subset, dan Staged confidence-bound. Biaya dilaporkan sebagai evaluasi seleksi, warm-start, optimasi, total evaluasi dan total waktu adaptasi. Kualitas utama adalah strict EM; error eliminasi adalah ketidaksesuaian subset terpilih terhadap Top-8 Full. Penggunaan puncak VRAM diukur terpisah dari kapasitas fisik GPU.
 
-**Rincian perlakuan.** Full mengevaluasi seluruh 64 adapter pada seluruh support. SH membagi support bertahap dan memangkas kandidat berdasarkan loss. Random Subset memilih delapan kandidat tanpa seleksi loss. Staged v2 memakai paired confidence-bound pruning. BACS memakai retensi Top-8 bootstrap dan warm-start, lalu menjalankan CMA dengan budget maksimum 64 iterasi, patience 8, serta ambang perubahan objektif $10^{-3}$. Semua metode memakai model dasar, komposisi delapan adapter, dan harness yang sama. Pemakaian aktual tidak sama: early-stop dapat menghentikan optimizer sebelum batas maksimum. Oleh sebab itu, `4.096` adalah ceiling anggaran konfigurasi dan bukan biaya realisasi yang disamakan antarkebijakan.
+**Rincian perlakuan.** Full mengevaluasi seluruh 64 adapter pada seluruh support. SH membagi support bertahap dan memangkas kandidat berdasarkan loss. Random Subset memilih delapan kandidat tanpa seleksi loss. Staged confidence-bound memakai paired confidence-bound pruning. BACS memakai retensi Top-8 bootstrap dan warm-start, lalu menjalankan CMA dengan budget maksimum 64 iterasi, patience 8, serta ambang perubahan objektif $10^{-3}$. Semua metode memakai model dasar, komposisi delapan adapter, dan harness yang sama. Pemakaian aktual tidak sama: early-stop dapat menghentikan optimizer sebelum batas maksimum. Oleh sebab itu, `4.096` adalah ceiling anggaran konfigurasi dan bukan biaya realisasi yang disamakan antarkebijakan.
 
 **Analisis primer.** Untuk setiap kebijakan, waktu adaptasi adalah seleksi + warm-start + optimasi; waktu generasi test dikecualikan. Strict EM dihitung pada 40 item test per seed. H1 memakai selisih waktu BACS–Full; H2 memakai selisih strict EM mentah dengan margin non-inferioritas lima poin; H3 memakai selisih error eliminasi BACS–SH. Karena enam seed tersarang dalam masing-masing tugas, inferensi primer dirangkum pada enam rerata tugas. P-value exact sign-flip atas enam tugas dikoreksi Holm. Interval bootstrap klaster 90%/95% dilaporkan, dengan catatan bahwa enam klaster menghasilkan interval yang rapuh. Analisis item-level dan ablation tidak menggantikan inferensi tingkat tugas.
 
@@ -76,11 +76,11 @@ Kebijakan yang dibandingkan ialah Full Evaluation, BACS, Successive Halving, Ran
 | BACS | 1.476,4 | 36,19 | 47,71% | 0,0347 |
 | SH | 1.613,3 | 40,73 | 46,81% | 0,0313 |
 | Random | 631,1 | 11,42 | 44,86% | 0,8819 |
-| Staged v2 | 2.096,9 | 65,90 | 47,92% | 0,000 |
+| Staged confidence-bound | 2.096,9 | 65,90 | 47,92% | 0,000 |
 
 Dengan enam tugas sebagai klaster, H1 memiliki selisih waktu −8,16 detik dan CI bootstrap 95% [−14,48; −1,54], tetapi sign-flip eksak menghasilkan `p=0,0625`, Holm `p=0,125`; H1 tidak didukung setelah koreksi. Untuk H2, BACS unggul +2,22 poin strict EM; CI bootstrap 90% selisih mentah [+0,69; +3,89], task-level exact sign-flip untuk margin non-inferioritas memberi `p=0,015625`, Holm `p=0,046875`. H2 didukung tipis hanya dalam batas enam tugas ini. H3 tidak didukung: error eliminasi BACS sedikit lebih besar daripada SH, selisih +0,00347, Holm `p=0,6875`.
 
-**Pembacaan antar-kebijakan.** Random Subset adalah yang tercepat (11,42 detik) tetapi memiliki error eliminasi rata-rata 0,8819, sehingga ia menghemat waktu dengan mengambil subset yang jarang sama dengan Top-8 Full. BACS lebih cepat daripada SH secara deskriptif (36,19 vs 40,73 detik) dan strict EM-nya lebih tinggi (47,71% vs 46,81%), tetapi error eliminasi BACS sedikit lebih tinggi (0,0347 vs 0,0313). Staged v2 memiliki strict EM rata-rata tertinggi, 47,92%, tetapi waktu 65,90 detik. Tidak ada satu kebijakan yang mendominasi seluruh metrik.
+**Pembacaan antar-kebijakan.** Random Subset adalah yang tercepat (11,42 detik) tetapi memiliki error eliminasi rata-rata 0,8819, sehingga ia menghemat waktu dengan mengambil subset yang jarang sama dengan Top-8 Full. BACS lebih cepat daripada SH secara deskriptif (36,19 vs 40,73 detik) dan strict EM-nya lebih tinggi (47,71% vs 46,81%), tetapi error eliminasi BACS sedikit lebih tinggi (0,0347 vs 0,0313). Staged confidence-bound memiliki strict EM rata-rata tertinggi, 47,92%, tetapi waktu 65,90 detik. Tidak ada satu kebijakan yang mendominasi seluruh metrik.
 
 **Catatan VRAM.** Alokasi puncak maksimum lintas kebijakan adalah 4.401,9 MB, sekitar 4,30 GiB, pada Tesla T4. Angka ini di bawah ambang pelaporan 8.192 MB; ambang tersebut tidak diterapkan sebagai batas eksekusi. T4 dilaporkan memiliki kapasitas sekitar 14,56 GiB.
 

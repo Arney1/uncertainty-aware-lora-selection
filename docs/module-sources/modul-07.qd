@@ -29,7 +29,7 @@ Dataset BBH + manifest 64 adapter
              ↓
   6 tugas × 6 seed; support/test disjoint per run
              ↓
- Full | BACS | Successive Halving | Random | Staged v2
+ Full | BACS | Successive Halving | Random | Staged confidence-bound
              ↓
   warm-start + optimasi CMA (maksimum 64; dapat berhenti dini)
              ↓
@@ -46,8 +46,8 @@ Dataset BBH + manifest 64 adapter
 | BACS | 1.476,4 | 36,19 | 47,71% | 0,0347 |
 | Successive Halving | 1.613,3 | 40,73 | 46,81% | 0,0313 |
 | Random Subset | 631,1 | 11,42 | 44,86% | 0,8819 |
-| Staged v2 | 2.096,9 | 65,90 | 47,92% | 0,000 |
+| Staged confidence-bound | 2.096,9 | 65,90 | 47,92% | 0,000 |
 
-Hasil bukan “semua hipotesis berhasil”: Random paling cepat; Staged v2 sedikit lebih tinggi strict EM; BACS tidak mengalahkan SH pada error Top-8 secara statistik.
+Hasil bukan “semua hipotesis berhasil”: Random paling cepat; Staged confidence-bound sedikit lebih tinggi strict EM; BACS tidak mengalahkan SH pada error Top-8 secara statistik.
 
 ---

@@ -22,7 +22,7 @@ hipotesis, dan aturan analisis tidak boleh diubah berdasarkan hasil.
 - **Syarat kelayakan (dikunci):** tugas harus punya $\ge 6 \times 40 = 240$ item
   agar test fold 6 seed saling lepas. `penguins_in_a_table` (146), `snarks`
   (178), dan `causal_judgement` (187) otomatis dikecualikan oleh skrip.
-- Empat tugas v2 (tetap): `reasoning_about_colored_objects`,
+- Empat tugas inti yang ditetapkan: `reasoning_about_colored_objects`,
   `boolean_expressions`, `date_understanding`,
   `logical_deduction_five_objects`
 - Dua tugas tambahan terpilih (aturan: akurasi base 10–60%, item $\ge 240$,
@@ -47,8 +47,8 @@ hipotesis, dan aturan analisis tidak boleh diubah berdasarkan hasil.
   `BACS_SEL_COST_GUARD = 0.75`
 - CMA: `CMA_ES_BUDGET = 64`, `CMA_B_MIN = 8`, `CMA_B_MAX = 64`,
   `CMA_PATIENCE = 8`, `CMA_EPSILON = 1e-3`, L1 `0.05 * mean(|w|)`
-- Baseline: Full, Successive Halving, Random Subset, Staged v2; semuanya
-  memakai CMA budget 64 dan harness v3 yang sama
+- Baseline: Full, Successive Halving, Random Subset, Staged confidence-bound;
+  semuanya memakai CMA budget 64 dan harness yang sama
 - `EVAL_BATCH_SIZE = 32`, `TEST_BATCH_SIZE = 16`
 
 ## 4. Hipotesis primer (Holm, alpha = 0.05)
@@ -65,7 +65,7 @@ koreksi multiplisitas.
 
 - Laporkan semua hasil, termasuk yang tidak signifikan dan berlawanan arah.
 - Jangan menghapus atau mengganti run karena hasilnya negatif.
-- Pisahkan `results_v2/` dan `results_v3/`; jangan mencampur artefak.
+- Simpan artefak run secara terpisah dan jangan mencampur keluaran dari eksperimen yang berbeda.
 - Simpan prediksi mentah, trace, `run_config.json`, `summary_v3.json`, dan
   `splits_v3.json` bersama naskah.
 

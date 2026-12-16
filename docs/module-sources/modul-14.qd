@@ -8,7 +8,7 @@
 
 ## Lembar Kerja Modul 14: Simulasi Presentasi dan Defense
 
-**Rencana alokasi:** 7 slide inti, sekitar 10 menit presentasi, lalu 10 menit tanya jawab. Sesuaikan dengan batas dosen/panel.
+**Rencana simulasi:** 7 slide inti, sekitar 10 menit presentasi, lalu 10 menit tanya jawab. Ini adalah bahan latihan, bukan bukti bahwa defense berlangsung. Tidak ada sesi defense formal selama praktikum, sehingga tidak ada masukan panel yang dapat dirangkum.
 
 ### Slide 1 — Judul dan identitas
 
@@ -16,7 +16,7 @@ Budget-Aware Composition Selection untuk Adaptasi Few-Shot Berbasis LoRA. Arkan 
 
 ### Slide 2 — Masalah dan bukti
 
-Seleksi penuh berarti 2.048 evaluasi kandidat–support sebelum optimasi. v2 menunjukkan penghematan seleksi tidak otomatis menghemat waktu total: Staged 114,22 s vs Full 109,22 s. Pertanyaan v3: apakah alokasi anggaran seleksi–optimasi lebih baik?
+Seleksi penuh berarti 2.048 evaluasi kandidat–support sebelum optimasi. Karena warm-start dan CMA juga memerlukan komputasi, slide ini mengajukan pertanyaan apakah alokasi anggaran antara seleksi dan optimasi dapat menekan biaya total tanpa menurunkan kualitas test.
 
 ### Slide 3 — RQ dan hipotesis
 

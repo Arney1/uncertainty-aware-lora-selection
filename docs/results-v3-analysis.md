@@ -19,9 +19,9 @@ Rerata dihitung dari 36 pasangan `(task, seed)`. Waktu adalah waktu adaptasi (se
 | **BACS (v3)** | **829,3** | **64,0** | **583,1** | **1.476,4** | **36,19** | **47,71** | **0,0347** |
 | Successive Halving | 1.024,0 | 64,0 | 525,3 | 1.613,3 | 40,73 | 46,81 | 0,0313 |
 | Random Subset | 0,0 | 64,0 | 567,1 | 631,1 | 11,42 | 44,86 | 0,8819 |
-| Staged v2 (Bonferroni) | 1.558,2 | 64,0 | 474,7 | 2.096,9 | 65,90 | 47,92 | 0,0000 |
+| Staged confidence-bound (Bonferroni) | 1.558,2 | 64,0 | 474,7 | 2.096,9 | 65,90 | 47,92 | 0,0000 |
 
-BACS mengurangi evaluasi total **44,4%** dan waktu adaptasi rata-rata **18,4%** dibanding Full dalam run ini. Perbedaan strict EM mentahnya **+2,22 poin persentase**. Random Subset tetap menjadi pilihan tercepat, tetapi membuang rata-rata 88,2% dari adapter Top-8 referensi Full; BACS bukan kebijakan tercepat dan juga bukan kebijakan dengan rerata strict EM tertinggi (Staged v2 sedikit lebih tinggi, dengan waktu jauh lebih lama). Hasil ini lebih tepat dibaca sebagai trade-off biaya–kualitas, bukan kemenangan menyeluruh satu metode.
+BACS mengurangi evaluasi total **44,4%** dan waktu adaptasi rata-rata **18,4%** dibanding Full dalam run ini. Perbedaan strict EM mentahnya **+2,22 poin persentase**. Random Subset tetap menjadi pilihan tercepat, tetapi membuang rata-rata 88,2% dari adapter Top-8 referensi Full; BACS bukan kebijakan tercepat dan juga bukan kebijakan dengan rerata strict EM tertinggi (Staged confidence-bound sedikit lebih tinggi, dengan waktu jauh lebih lama). Hasil ini lebih tepat dibaca sebagai trade-off biaya–kualitas, bukan kemenangan menyeluruh satu metode.
 
 ## Uji primer dengan unit klaster tugas
 

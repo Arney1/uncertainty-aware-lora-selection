@@ -12,7 +12,7 @@
 Pada adaptasi few-shot, sistem dapat menyaring kandidat dan mengoptimalkan komposisi dengan anggaran terbatas. Penghematan harus tampak pada **biaya adaptasi total** dan kualitas test yang tetap dapat diterima, bukan hanya pada penghitung evaluasi seleksi.
 
 ### B. Kondisi aktual dan masalah
-Dengan 64 kandidat dan 32 contoh support, Full Evaluation melakukan 2.048 evaluasi kandidat–contoh sebelum optimasi komposisi. Penyaringan agresif berpotensi menghapus kandidat yang sebenarnya berguna; penyaringan terlalu konservatif dapat menghabiskan waktu tanpa mengurangi biaya total. Hasil v2 memperlihatkan hal itu secara nyata: staged selection menghemat 13% evaluasi seleksi, tetapi rata-rata 4,6% lebih lambat daripada Full karena optimasi CMA-ES masih memakan sekitar separuh biaya. Karena itu v3 menguji alokasi anggaran seleksi–optimasi bersama.
+Dengan 64 kandidat dan 32 contoh support, Full Evaluation melakukan 2.048 evaluasi kandidat–contoh pada tahap seleksi, sebelum biaya warm-start dan optimasi komposisi dihitung. Penyaringan agresif berpotensi menghapus kandidat berguna; penyaringan konservatif dapat menghabiskan waktu tanpa mengurangi biaya total. Karena itu, penelitian ini mengukur seleksi, warm-start, optimasi CMA, waktu adaptasi, dan kualitas test sebagai satu rangkaian, bukan menilai efisiensi dari penghitung seleksi saja.
 
 Masalah ini adalah **masalah metodologis pada benchmark**, bukan klaim bahwa suatu layanan atau kelompok pengguna tertentu saat ini mengalami kerugian terukur. Penelitian tidak mengukur dampak sosial, biaya cloud rupiah, atau beban pengguna akhir.
 
@@ -21,8 +21,7 @@ Masalah ini adalah **masalah metodologis pada benchmark**, bukan klaim bahwa sua
 | Bukti | Temuan | Batas klaim |
 |---|---|---|
 | Perhitungan desain | `64 × 32 = 2.048` evaluasi kandidat–support pada seleksi penuh. | Jumlah operasi, bukan pengukuran waktu dengan sendirinya. |
-| Hasil v2 pada Colab T4 | Full 109,22 detik; Uncertainty Staged 114,22 detik. CMA menyumbang sekitar 52% waktu Full. | Empat tugas × lima seed; hasil v2 berbeda dari run v3. |
-| Hasil v3 pada Tesla T4 | BACS 36,19 detik vs Full 44,35 detik; BACS strict EM 47,71% vs Full 45,49%. | Enam tugas × enam seed; statistik diklaster pada enam tugas, dan waktu tidak diulang beberapa kali pada kondisi identik. |
+| Hasil benchmark | BACS: 1.476 evaluasi total, 36,19 detik, strict EM 47,71%; Full: 2.656 evaluasi, 44,35 detik, strict EM 45,49%. | Rerata deskriptif dari enam tugas × enam seed; H1 waktu tidak didukung setelah koreksi Holm pada enam klaster, dan waktu tidak diulang pada kondisi identik. |
 | Literatur LoraHub | Ablasi pre-filter loss pada *Reasoning about Colored Objects* turun dari 40,0% menjadi 33,3%, walaupun rerata BBH di tabel ablasi naik tipis 34,7% menjadi 35,4%. | Ini ablasi robustness; pipeline utama LoraHub memilih kandidat secara acak. Bukan benchmark waktu adaptasi terkontrol. |
 
 ---
