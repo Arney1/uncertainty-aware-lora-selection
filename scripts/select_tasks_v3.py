@@ -16,6 +16,7 @@ from typing import Dict, List
 
 import torch
 from datasets import load_dataset
+from huggingface_hub import HfApi
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
 TASKS = [
@@ -45,6 +46,11 @@ def main() -> None:
     args = parser.parse_args()
 
     device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
+    try:
+        dataset_revision = HfApi().dataset_info('lukaemon/bbh').sha
+    except Exception:
+        dataset_revision = None
+    print(f'lukaemon/bbh revision: {dataset_revision}')
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     model = AutoModelForSeq2SeqLM.from_pretrained(
         args.model, torch_dtype=torch.float16 if device.type == 'cuda' else torch.float32,
@@ -54,7 +60,7 @@ def main() -> None:
     results: Dict[str, Dict[str, float]] = {}
     for task in TASKS:
         try:
-            ds = load_dataset('lukaemon/bbh', task, split='test')
+            ds = load_dataset('lukaemon/bbh', task, split='test', revision=dataset_revision)
         except Exception as exc:  # noqa: BLE001
             results[task] = {'error': str(exc)}
             continue
@@ -88,10 +94,14 @@ def main() -> None:
     recommended = [task for task, _ in eligible[:2]]
     payload = {
         'model': args.model,
+        'dataset': 'lukaemon/bbh',
+        'dataset_revision': dataset_revision,
         'n_per_task': args.n,
         'results': results,
         'recommended_extra_tasks': recommended,
-        'note': 'Pre-register the two tasks before the main v3 run; do not change after seeing v3 results.',
+        'note': ('Single 32-example pilot; it screens floor/ceiling tasks but does not estimate '
+                 'seed variation. Pre-register the two tasks before the main v3 run; do not '
+                 'change after seeing v3 results.'),
     }
     out_path = Path(args.out)
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding='utf-8')
