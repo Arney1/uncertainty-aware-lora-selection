@@ -18,17 +18,26 @@ hipotesis, dan aturan analisis tidak boleh diubah berdasarkan hasil.
 ## 2. Pilot pemilihan dua tugas tambahan
 
 - Perintah: `python scripts/select_tasks_v3.py --n 32 --out task_selection_pilot.json`
+  (revisi dataset `982bb89fd79532a8ac676a61fc42eb1aeec63f99`)
 - **Syarat kelayakan (dikunci):** tugas harus punya $\ge 6 \times 40 = 240$ item
   agar test fold 6 seed saling lepas. `penguins_in_a_table` (146), `snarks`
   (178), dan `causal_judgement` (187) otomatis dikecualikan oleh skrip.
 - Empat tugas v2 (tetap): `reasoning_about_colored_objects`,
   `boolean_expressions`, `date_understanding`,
   `logical_deduction_five_objects`
-- Dua tugas tambahan terpilih:
-  1. web_of_lies (base strict EM: 56.25%)
-  2. causal_judgment (base strict EM: 53.12%)
-- Alasan pemilihan (rentang 10–60%, bukan floor/ceiling; catat keterbatasan
-  pilot satu sampel 32 contoh):
+- Dua tugas tambahan terpilih (aturan: akurasi base 10–60%, item $\ge 240$,
+  urut menurun):
+  1. `web_of_lies` (base strict EM: 56.25%, 250 item)
+  2. `movie_recommendation` (base strict EM: 53.12%, 250 item)
+- Alasan pemilihan: keduanya lolos syarat ukuran dan berada di dalam rentang
+  10–60% yang dikunci; keduanya juga menempati ujung atas pita sehingga set
+  6 tugas membentang dari 12.50% (`date_understanding`) sampai 56.25%, bukan
+  menumpuk di satu ujung. `causal_judgement` (53.12%) **tidak dipilih karena
+  ukuran 187 < 240**, bukan karena akurasinya. `navigate` (68.75%) dan
+  `snarks` (62.50%) dikecualikan karena ceiling/ukuran.
+- Keterbatasan pilot: hanya 32 contoh pertama per tugas (bukan sampel acak),
+  satu kali evaluasi tanpa ulangan seed, sehingga tidak mengestimasi variasi
+  antar-seed. Pilot dipakai untuk skrining floor/ceiling, bukan estimasi efek.
 
 ## 3. Konfigurasi yang dikunci
 

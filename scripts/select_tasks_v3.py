@@ -43,6 +43,14 @@ TASKS = [
     'tracking_shuffled_objects_three_objects', 'web_of_lies', 'word_sorting',
 ]
 
+# Tasks already used in v2; they cannot be recommended as the two *extra* tasks.
+ALREADY_IN_V2 = {
+    'reasoning_about_colored_objects',
+    'boolean_expressions',
+    'date_understanding',
+    'logical_deduction_five_objects',
+}
+
 
 def normalize(text: str) -> str:
     return re.sub(r'\s+', ' ', str(text).strip().lower()).rstrip('.')
@@ -75,6 +83,7 @@ def pick_eligible(results: Dict[str, Dict[str, object]], min_items: int) -> List
         (task, float(info['strict_em']))
         for task, info in results.items()
         if 'strict_em' in info
+        and task not in ALREADY_IN_V2
         and 10.0 <= float(info['strict_em']) <= 60.0
         and info.get('n_total') is not None
         and int(info['n_total']) >= min_items

@@ -12,7 +12,7 @@ BBH_TASKS_V2 = [
 ]
 # Dua tugas tambahan. Ganti setelah menjalankan scripts/select_tasks_v3.py
 # (pilot zero-shot 27 config BBH) dan pre-registrasikan pilihan sebelum run utama.
-BBH_TASKS_V3_EXTRA = ['hyperbaton', 'navigate']
+BBH_TASKS_V3_EXTRA = ['web_of_lies', 'movie_recommendation']
 BBH_TASKS = BBH_TASKS_V2 + BBH_TASKS_V3_EXTRA
 LOCKED_SEEDS = [42, 100, 2025, 777, 999, 1234]
 
