@@ -109,8 +109,9 @@ do not overwrite them when running v3.
    Record the two extra tasks in `docs/v3-preregistration.md` and set them in
    `BBH_TASKS_V3_EXTRA` **before** the main run; do not change them after
    seeing v3 results.
-3. Set `EXECUTION_MODE = 'PILOT_VERIFY'` first (2 tasks × 2 seeds) to validate
-   the pipeline and memory, then switch to `FULL_BENCHMARK` (6 × 6).
+3. Set `EXECUTION_MODE = 'PILOT_VERIFY'` first (2 tasks × 2 seeds: one v2 task
+   plus one extra task, no ablations) to validate the pipeline and memory, then
+   switch to `FULL_BENCHMARK` (6 × 6, including ablations).
 4. Artifacts and checkpoints go to a separate
    `MyDrive/uncertainty-aware-lora-selection/results_v3` (override with
    `LORA_RESULTS_DIR`). The notebook checkpoints every row and rejects rows

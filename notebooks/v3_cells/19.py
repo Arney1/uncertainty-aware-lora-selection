@@ -2,6 +2,9 @@
 # ABLATION ANGGARAN CMA (eksploratif) — kurva Pareto biaya-akurasi
 # 2 tugas x 3 seed x 4 kebijakan x 3 anggaran. Tidak untuk inferensi konfirmatori.
 # ==============================================================================
+if not RUN_ABLATIONS:
+    ABLATION_CMA_BUDGETS = []
+    print('PILOT_VERIFY: ablation anggaran CMA dilewati.')
 BUDGET_ABLATION_PATH = OUTPUT_DIR / f'budget_ablation_v3_{RUN_SIGNATURE}.jsonl'
 BUDGET_ABLATION_LOGS: List[Dict[str, Any]] = []
 if BUDGET_ABLATION_PATH.exists():
@@ -173,6 +176,9 @@ METHOD_VARIANTS = [
     {'name': 'BACS iso-cost (b_max=128)', 'tau': 0.05, 'warm_start': True,
      'early_stop': False, 'b_max': 128},
 ]
+if not RUN_ABLATIONS:
+    METHOD_VARIANTS = []
+    print('PILOT_VERIFY: ablation metode dilewati.')
 main_full_lookup = {
     (r['task'], int(r['seed'])): list(r['selected_adapters'])
     for r in MAIN_EXPERIMENT_LOGS

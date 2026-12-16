@@ -56,15 +56,19 @@ EVALUATE_BASE_AND_BEST_SINGLE = True
 EXECUTION_MODE = 'PILOT_VERIFY'   # 'PILOT_VERIFY' atau 'FULL_BENCHMARK'
 
 if EXECUTION_MODE == 'PILOT_VERIFY':
-    ACTIVE_TASKS = BBH_TASKS[:2]
+    # Satu tugas v2 + satu tugas tambahan, supaya jalur data tugas baru ikut diuji.
+    ACTIVE_TASKS = [BBH_TASKS_V2[0], BBH_TASKS_V3_EXTRA[0]]
     ACTIVE_SEEDS = LOCKED_SEEDS[:2]
-    print('[MODE AKTIF] PILOT_VERIFY: 2 tugas x 2 seed (uji teknis; bukan konfirmatori)')
+    print('[MODE AKTIF] PILOT_VERIFY: 2 tugas x 2 seed, tanpa ablation (uji teknis; bukan konfirmatori)')
 elif EXECUTION_MODE == 'FULL_BENCHMARK':
     ACTIVE_TASKS = BBH_TASKS
     ACTIVE_SEEDS = LOCKED_SEEDS
     print('[MODE AKTIF] FULL_BENCHMARK: 6 tugas x 6 seed (36 pasangan tugas-seed)')
 else:
     raise ValueError('EXECUTION_MODE harus PILOT_VERIFY atau FULL_BENCHMARK')
+
+# Ablation hanya untuk run utama; PILOT_VERIFY harus selesai cepat.
+RUN_ABLATIONS = EXECUTION_MODE == 'FULL_BENCHMARK'
 
 # Ablation anggaran CMA: 2 tugas x 3 seed (eksploratif).
 ABLATION_TASKS = ACTIVE_TASKS[:2]
