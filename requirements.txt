@@ -1,0 +1,18 @@
+# Tested on Google Colab Tesla T4 (run signature: 8aaf2580bbf314c0)
+# Verified exact package versions in run_config.json:
+#   torch==2.14.1+cu130, transformers==5.24.1, datasets==4.8.5,
+#   peft==0.22.0, huggingface-hub==1.33.0, nevergrad==1.0.12,
+#   cma==3.4.0, scipy==1.18.1, numpy==2.4.6, pandas==2.2.3
+
+torch>=2.14,<3
+transformers>=5.0,<6
+datasets>=4,<5
+peft>=0.18,<1
+huggingface-hub>=1.32,<2
+nevergrad>=1,<2
+cma>=3.4,<4
+scipy>=1.14
+numpy>=2.0
+pandas==2.2.3
+matplotlib>=3.8
+psutil
