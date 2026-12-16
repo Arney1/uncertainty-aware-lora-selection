@@ -1,0 +1,19 @@
+.doctype {paged}
+.docname {Portofolio Lembar Kerja Modul 09: Kualitas Data, Validitas, dan Leakage}
+.doclang {Indonesian}
+.theme {paperwhite} layout:{latex}
+.font size:{10pt}
+
+# Portofolio Praktikum — Modul 09
+
+## Lembar Kerja Modul 09: Kualitas Data, Validitas, dan Leakage
+
+1. **Pemisahan support–test.** Pipeline membangun split sebelum seleksi dan memeriksa irisan kosong dalam setiap run. Prediksi test mentah disimpan. Test fold antar-seed dibuat saling lepas, tetapi keterkaitan support lintas-seed tidak dihilangkan.
+2. **Perbandingan berpasangan.** Kelima kebijakan memakai task, seed, support dan test fold yang sama pada satu pasangan.
+3. **Metrik.** Strict EM menjadi metrik utama; relaxed EM hanya sekunder. Error eliminasi mengukur kesamaan himpunan Top-8 dengan Full, bukan kualitas oracle komposisi.
+4. **Waktu dan memori.** Timer menyinkronkan CUDA; waktu seleksi, warm-start, optimasi dan generasi test tersedia terpisah. Total adaptasi didefinisikan sebagai seleksi + warm-start + optimasi. Peak VRAM adalah alokasi proses yang dilaporkan, bukan seluruh memori GPU yang digunakan sistem.
+5. **Ancaman validitas.** Hanya enam tugas dan satu model dasar; satu GPU; satu pengukuran waktu per task-seed; hanya enam klaster; support overlap lintas seed; pemilihan tugas tambahan berdasarkan pilot; komposisi LoRA dalam ruang parameter tidak ekuivalen dengan fusi ruang keluaran; dan ranking adapter individual belum tentu merefleksikan kualitas komposisi.
+
+Tidak ada klaim “bebas leakage” atau “bebas bias”. Yang dapat dinyatakan adalah leakage test langsung dicegah dalam setiap run, sementara ketergantungan lintas-seed dan generalisasi tetap menjadi batasan.
+
+---

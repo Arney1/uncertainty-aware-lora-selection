@@ -77,3 +77,9 @@ di atas dikunci sebelum melihat hasil utama v3.
 Nama / NIM: ______________________________
 
 Tanggal: ______________________________
+
+---
+
+## Catatan audit pasca-run
+
+Arsip eksperimen v3 mencatat run signature `8aaf2580bbf314c0`, tetapi berkas ini masih memiliki kolom tanggal, commit, nama, dan tanda tangan kosong; JSON pilot pemilihan tugas juga tidak ada pada ZIP yang ditinjau. Karena itu dokumen ini diperlakukan sebagai **catatan protokol yang belum lengkap**, bukan bukti preregistrasi formal bertanggal. Jangan mengisi tanggal atau tanda tangan secara retrospektif seolah-olah dibuat sebelum hasil diketahui. Analisis utama pasca-run dikoreksi untuk memakai enam rerata tugas sebagai unit sign-flip dan Holm; perubahannya dicatat dalam `docs/results-v3-analysis.md`.

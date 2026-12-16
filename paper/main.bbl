@@ -1,0 +1,137 @@
+\begin{thebibliography}{14}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Bouthillier et~al.(2021)Bouthillier, Delaunay, Bronzi, Trofimov,
+  Nichyporuk, Szeto, Sepah, Raff, Madan, Voleti, Kahou, Michalski, Arbel, Pal,
+  Varoquaux, and Vincent]{bouthillier2021variance}
+Xavier Bouthillier, Pascal Delaunay, Marco Bronzi, Alex Trofimov, Brendan
+  Nichyporuk, John Szeto, Naz Sepah, Edward Raff, Karan Madan, Vik Voleti,
+  Samira~Ebrahimi Kahou, Vincent Michalski, Tal Arbel, Chris Pal, Gael
+  Varoquaux, and Pascal Vincent.
+\newblock Accounting for variance in machine learning benchmarks.
+\newblock In \emph{Proceedings of Machine Learning and Systems}, volume~3,
+  2021.
+\newblock URL \url{https://arxiv.org/abs/2103.03098}.
+
+\bibitem[Chronopoulou et~al.(2023)Chronopoulou, Peters, Fraser, and
+  Dodge]{chronopoulou2023adaptersoup}
+Alexandra Chronopoulou, Matthew~E. Peters, Alexander Fraser, and Jesse Dodge.
+\newblock {AdapterSoup}: Weight averaging to improve generalization of
+  pretrained language models.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  EACL 2023}, pages 2054--2063, 2023.
+\newblock URL \url{https://arxiv.org/abs/2302.07027}.
+
+\bibitem[Dhasade et~al.(2026)Dhasade, Kermarrec, Pavlovic, Petrescu, Pires,
+  Randl, and de~Vos]{dhasade2026lorauter}
+Akshay Dhasade, Anne-Marie Kermarrec, Ivan Pavlovic, Dragos Petrescu, Rafael
+  Pires, Oliver Randl, and Martijn de~Vos.
+\newblock Effective {LoRA} adapter routing using task representations.
+\newblock \emph{arXiv preprint arXiv:2601.21795}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2601.21795}.
+\newblock Preprint; no peer-reviewed venue asserted.
+
+\bibitem[Dror et~al.(2018)Dror, Baumer, Shlomov, and
+  Reichart]{dror2018hitchhiker}
+Rotem Dror, Gili Baumer, Segev Shlomov, and Roi Reichart.
+\newblock The hitchhiker's guide to testing statistical significance in natural
+  language processing.
+\newblock In \emph{Proceedings of the 56th Annual Meeting of the Association
+  for Computational Linguistics}, pages 1383--1392, 2018.
+\newblock \doi{10.18653/v1/P18-1128}.
+
+\bibitem[Hu et~al.(2022)Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and
+  Chen]{hu2022lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+  Wang, Lu~Wang, and Weizhu Chen.
+\newblock {LoRA}: Low-rank adaptation of large language models.
+\newblock In \emph{International Conference on Learning Representations}, 2022.
+\newblock URL \url{https://arxiv.org/abs/2106.09685}.
+
+\bibitem[Huang et~al.(2024)Huang, Liu, Lin, Pang, Du, and
+  Lin]{huang2024lorahub}
+Chengsong Huang, Qian Liu, Bill~Yuchen Lin, Tianyu Pang, Chao Du, and Min Lin.
+\newblock {LoraHub}: Efficient cross-task generalization via dynamic {LoRA}
+  composition.
+\newblock In \emph{Proceedings of the First Conference on Language Modeling},
+  2024.
+\newblock URL \url{https://arxiv.org/abs/2307.13269}.
+
+\bibitem[Jamieson and Talwalkar(2016)]{jamieson2016nonstochastic}
+Kevin Jamieson and Ameet Talwalkar.
+\newblock Non-stochastic best arm identification and hyperparameter
+  optimization.
+\newblock In \emph{Proceedings of the 19th International Conference on
+  Artificial Intelligence and Statistics}, volume~51 of \emph{Proceedings of
+  Machine Learning Research}, pages 240--248, 2016.
+\newblock URL \url{https://arxiv.org/abs/1502.07943}.
+
+\bibitem[Karnin et~al.(2013)Karnin, Koren, and Somekh]{karnin2013almost}
+Zohar Karnin, Tomer Koren, and Oren Somekh.
+\newblock Almost optimal exploration in multi-armed bandits.
+\newblock In \emph{Proceedings of the 30th International Conference on Machine
+  Learning}, volume~28 of \emph{Proceedings of Machine Learning Research},
+  2013.
+\newblock URL \url{https://arxiv.org/abs/1208.6059}.
+
+\bibitem[Ostapenko et~al.(2024)Ostapenko, Su, Ponti, Charlin, Le~Roux, Pereira,
+  Caccia, and Sordoni]{ostapenko2024arrow}
+Oleksiy Ostapenko, Zhiyuan Su, Edoardo~Maria Ponti, Laurent Charlin, Nicolas
+  Le~Roux, Marlos Pereira, Lucas Caccia, and Alessandro Sordoni.
+\newblock Towards modular {LLMs} by building and reusing a library of {LoRAs}.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine
+  Learning}, volume 235 of \emph{Proceedings of Machine Learning Research},
+  2024.
+\newblock URL \url{https://arxiv.org/abs/2405.11157}.
+
+\bibitem[Sun et~al.(2025)Sun, Cetin, and Tang]{sun2025transformersquared}
+Qian Sun, Erva Cetin, and Yuhua Tang.
+\newblock {Transformer-Squared}: Self-adaptive {LLMs}.
+\newblock In \emph{Thirteenth International Conference on Learning
+  Representations}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2501.06252}.
+
+\bibitem[Suzgun et~al.(2023)Suzgun, Scales, Scharli, Gehrmann, Tay, Chung,
+  Chowdhery, Le, Chi, Zhou, and Wei]{suzgun2023bbh}
+Mirac Suzgun, Nathan Scales, Nathanael Scharli, Sebastian Gehrmann, Yi~Tay,
+  Hyung~Won Chung, Aakanksha Chowdhery, Quoc~V. Le, Ed~H. Chi, Denny Zhou, and
+  Jason Wei.
+\newblock Challenging {BIG-Bench} tasks and whether chain-of-thought can solve
+  them.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2023}, pages 13003--13051, 2023.
+\newblock URL \url{https://arxiv.org/abs/2210.09261}.
+
+\bibitem[Wang et~al.(2024)Wang, Ping, Wang, Han, Chen, Liu, and
+  Sun]{wang2024loraflow}
+Hongye Wang, Baoyu Ping, Shuo Wang, Xu~Han, Yichun Chen, Zhiyuan Liu, and
+  Maosong Sun.
+\newblock {LoRA-Flow}: Dynamic {LoRA} fusion for large language models in
+  generative tasks.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
+  for Computational Linguistics}, pages 12871--12882, 2024.
+\newblock URL \url{https://arxiv.org/abs/2402.11455}.
+
+\bibitem[Yadav et~al.(2023)Yadav, Tam, Choshen, Raffel, and
+  Bansal]{yadav2023ties}
+Prateek Yadav, Derek Tam, Leshem Choshen, Colin Raffel, and Mohit Bansal.
+\newblock {TIES-Merging}: Resolving interference when merging models.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~36, 2023.
+\newblock URL \url{https://arxiv.org/abs/2306.01708}.
+
+\bibitem[Zhao et~al.(2024)Zhao, Gan, Wang, Zhou, Yang, Kuang, and
+  Wu]{zhao2024loraretriever}
+Zihao Zhao, Leilei Gan, Guoyin Wang, Weitong Zhou, Hongxia Yang, Kun Kuang, and
+  Fei Wu.
+\newblock {LoraRetriever}: Input-aware {LoRA} retrieval and composition for
+  mixed tasks in the wild.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2024}, pages 4447--4462, 2024.
+\newblock URL \url{https://arxiv.org/abs/2402.09997}.
+
+\end{thebibliography}

@@ -1,0 +1,202 @@
+{
+  "analysis": "task-cluster reanalysis; primary exact sign-flip unit is task mean (six tasks)",
+  "source_archive": "uncertainty-aware-lora-selection-20261216T063229Z-1-001.zip",
+  "run_signature": "8aaf2580bbf314c0",
+  "n_tasks": 6,
+  "n_task_seed_pairs": 36,
+  "primary": {
+    "H1_time_BACS_minus_Full": {
+      "field": "total_adapt_time_sec",
+      "policy_a": "BACS (Usulan v3)",
+      "policy_b": "Full Evaluation",
+      "alternative": "less",
+      "n_tasks": 6,
+      "n_task_seed_pairs": 36,
+      "mean_difference_task_weighted": -8.162087994999638,
+      "task_mean_differences": {
+        "reasoning_about_colored_objects": -19.669842529333135,
+        "boolean_expressions": 4.669311323833123,
+        "date_understanding": -14.362115578666058,
+        "logical_deduction_five_objects": -12.357037713000105,
+        "web_of_lies": -2.800393352166187,
+        "movie_recommendation": -4.452450120665465
+      },
+      "p_exact_task_sign_flip": 0.0625,
+      "ci95_cluster_bootstrap": [
+        -14.479746985888319,
+        -1.5431803080829363
+      ],
+      "ci90_cluster_bootstrap": [
+        -13.536044902583122,
+        -2.5264319291943838
+      ],
+      "holm_p_task_level": 0.125,
+      "supported_at_alpha_005": false
+    },
+    "H2_noninferiority_EM": {
+      "field": "strict_em_difference_points (BACS - Full; task-level test shifted by +5 points)",
+      "policy_a": "BACS (Usulan v3)",
+      "policy_b": "Full Evaluation",
+      "alternative": "greater than -5 points",
+      "n_tasks": 6,
+      "n_task_seed_pairs": 36,
+      "mean_difference_task_weighted": 2.2222222222222214,
+      "task_mean_differences": {
+        "reasoning_about_colored_objects": 7.083333333333334,
+        "boolean_expressions": 4.166666666666668,
+        "date_understanding": 11.249999999999996,
+        "logical_deduction_five_objects": 5.416666666666665,
+        "web_of_lies": 6.25,
+        "movie_recommendation": 9.166666666666664
+      },
+      "p_exact_task_sign_flip": 0.015625,
+      "ci95_cluster_bootstrap": [
+        5.416666666666667,
+        9.236111111111107
+      ],
+      "ci90_cluster_bootstrap": [
+        5.694444444444444,
+        8.888888888888888
+      ],
+      "holm_p_task_level": 0.046875,
+      "supported_at_alpha_005": true,
+      "noninferiority_margin_points": 5.0,
+      "mean_raw_em_difference_points": 2.2222222222222214,
+      "task_mean_differences_shifted_for_test": {
+        "reasoning_about_colored_objects": 7.083333333333334,
+        "boolean_expressions": 4.166666666666668,
+        "date_understanding": 11.249999999999996,
+        "logical_deduction_five_objects": 5.416666666666665,
+        "web_of_lies": 6.25,
+        "movie_recommendation": 9.166666666666664
+      },
+      "task_mean_differences_raw_points": {
+        "reasoning_about_colored_objects": 2.083333333333334,
+        "boolean_expressions": -0.8333333333333321,
+        "date_understanding": 6.2499999999999964,
+        "logical_deduction_five_objects": 0.4166666666666652,
+        "web_of_lies": 1.25,
+        "movie_recommendation": 4.166666666666664
+      },
+      "ci95_cluster_bootstrap_raw_points": [
+        0.41666666666666696,
+        4.236111111111107
+      ],
+      "ci90_cluster_bootstrap_raw_points": [
+        0.6944444444444438,
+        3.8888888888888875
+      ],
+      "ci90_lower_bound_above_minus_delta": true
+    },
+    "H3_elimination_BACS_minus_SH": {
+      "field": "elim_error",
+      "policy_a": "BACS (Usulan v3)",
+      "policy_b": "Successive Halving",
+      "alternative": "less",
+      "n_tasks": 6,
+      "n_task_seed_pairs": 36,
+      "mean_difference_task_weighted": 0.0034722222222222207,
+      "task_mean_differences": {
+        "reasoning_about_colored_objects": 0.0,
+        "boolean_expressions": 0.0,
+        "date_understanding": 0.020833333333333332,
+        "logical_deduction_five_objects": -0.0625,
+        "web_of_lies": 0.020833333333333332,
+        "movie_recommendation": 0.041666666666666664
+      },
+      "p_exact_task_sign_flip": 0.6875,
+      "ci95_cluster_bootstrap": [
+        -0.024305555555555556,
+        0.024305555555555556
+      ],
+      "ci90_cluster_bootstrap": [
+        -0.020833333333333332,
+        0.024305555555555552
+      ],
+      "holm_p_task_level": 0.6875,
+      "supported_at_alpha_005": false
+    }
+  },
+  "archived_seed_pair_primary_tests_not_used_for_inference": {
+    "H1_time_bacs_vs_full": {
+      "p_seed_pair": 4.999750012499375e-05,
+      "holm_p_used_in_archived_summary": 0.00014999250037498125
+    },
+    "H2_EM_non_inferiority_bacs_vs_full": {
+      "p_seed_pair": 4.999750012499375e-05,
+      "holm_p_used_in_archived_summary": 0.00014999250037498125
+    },
+    "H3_elim_error_bacs_vs_sh": {
+      "p_seed_pair": 0.6772161391930404,
+      "holm_p_used_in_archived_summary": 0.6772161391930404
+    }
+  },
+  "mean_metrics": {
+    "Full Evaluation": {
+      "n": 36,
+      "mean_selection_evals": 2048.0,
+      "mean_warmstart_evals": 64.0,
+      "mean_optimizer_evals": 544.0,
+      "mean_total_evals": 2656.0,
+      "mean_total_adaptation_seconds": 44.34710939724985,
+      "mean_strict_em_percent": 45.486111111111114,
+      "mean_elimination_error": 0.0
+    },
+    "BACS (Usulan v3)": {
+      "n": 36,
+      "mean_selection_evals": 829.3333333333334,
+      "mean_warmstart_evals": 64.0,
+      "mean_optimizer_evals": 583.1111111111111,
+      "mean_total_evals": 1476.4444444444443,
+      "mean_total_adaptation_seconds": 36.185021402250214,
+      "mean_strict_em_percent": 47.708333333333336,
+      "mean_elimination_error": 0.034722222222222224,
+      "total_evaluation_reduction_vs_full_percent": 44.41097724230255,
+      "adaptation_time_reduction_vs_full_percent": 18.405005660878093
+    },
+    "Successive Halving": {
+      "n": 36,
+      "mean_selection_evals": 1024.0,
+      "mean_warmstart_evals": 64.0,
+      "mean_optimizer_evals": 525.3333333333334,
+      "mean_total_evals": 1613.3333333333333,
+      "mean_total_adaptation_seconds": 40.7342490191946,
+      "mean_strict_em_percent": 46.80555555555556,
+      "mean_elimination_error": 0.03125
+    },
+    "Random Subset": {
+      "n": 36,
+      "mean_selection_evals": 0.0,
+      "mean_warmstart_evals": 64.0,
+      "mean_optimizer_evals": 567.1111111111111,
+      "mean_total_evals": 631.1111111111111,
+      "mean_total_adaptation_seconds": 11.422274998944683,
+      "mean_strict_em_percent": 44.861111111111114,
+      "mean_elimination_error": 0.8819444444444444
+    },
+    "Staged v2 (Bonferroni)": {
+      "n": 36,
+      "mean_selection_evals": 1558.2222222222222,
+      "mean_warmstart_evals": 64.0,
+      "mean_optimizer_evals": 474.6666666666667,
+      "mean_total_evals": 2096.8888888888887,
+      "mean_total_adaptation_seconds": 65.90350419688886,
+      "mean_strict_em_percent": 47.916666666666664,
+      "mean_elimination_error": 0.0
+    }
+  },
+  "peak_vram_max_mb_by_policy": {
+    "Full Evaluation": 4401.87939453125,
+    "BACS (Usulan v3)": 4401.87939453125,
+    "Successive Halving": 4401.87939453125,
+    "Random Subset": 4401.87939453125,
+    "Staged v2 (Bonferroni)": 4401.87939453125
+  },
+  "vram_reporting_threshold_mb": 8192,
+  "caveats": [
+    "Only six task clusters; task-level exact sign-flip p-values are discrete and low-powered.",
+    "The original exported summary applied Holm to 36 task-seed p-values; those values are retained only as a sensitivity reference because seeds are nested within tasks.",
+    "The 90% and 95% percentile cluster bootstrap intervals use six clusters and should be interpreted cautiously.",
+    "This reanalysis corrects inference, not the experiment design or missing provenance; it does not add independent tasks, hardware repeats, or a signed timestamped preregistration."
+  ]
+}

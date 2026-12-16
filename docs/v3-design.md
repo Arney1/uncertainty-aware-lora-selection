@@ -286,21 +286,15 @@ utama, lalu ablation.
 
 ---
 
-## 7. Analisis statistik
+## 7. Analisis statistik dan koreksi pasca-run
 
-- **Unit pasangan:** `(task, seed)`, $6 \times 6 = 36$ pasangan.
-- **Efek utama:** selisih berpasangan BACS − pembanding, dengan:
-  - cluster bootstrap per tugas (6 klaster) dan hierarchical bootstrap;
-  - sign-flip randomization (20.000 Monte Carlo untuk 36 pasangan; eksak
-    $2^6 = 64$ untuk 6 rata-rata tugas);
-  - Holm untuk tiga uji primer.
-- **Non-inferioritas:** batas bawah 90% CI > $-\delta$ ($\delta = 5,0$ poin).
-- **Item-level:** McNemar eksak BACS vs Full dan BACS vs SH.
-- **Pareto:** scatter total biaya vs strict EM; tandai frontier; laporkan
-  jumlah pasangan di mana BACS mendominasi/menyamai tiap baseline, dan
-  hypervolume relatif.
-- **Pelaporan negatif:** semua hasil, termasuk yang tidak signifikan dan
-  arah yang berlawanan, dilaporkan apa adanya.
+- **Data:** 36 pasangan `(task, seed)` pada 6 tugas. Seed berada di dalam tugas; karena itu 36 pasangan tidak diperlakukan sebagai 36 klaster independen.
+- **Inferensi primer yang digunakan pada reanalisis:** selisih dirata-ratakan per tugas, exact sign-flip pada $2^6=64$ kemungkinan tanda, lalu koreksi Holm untuk tiga hipotesis. P-value seed-pair dari ekspor awal dipertahankan sebagai sensitivitas saja.
+- **Interval:** percentile cluster bootstrap 90%/95% atas enam tugas. Tidak ada hierarchical bootstrap pada artefak yang dijalankan meskipun sempat tercantum pada rencana; metode tersebut tidak diklaim sebagai hasil.
+- **Non-inferioritas:** margin $\delta=5,0$ poin; H2 membutuhkan uji satu arah setelah Holm dan batas bawah CI 90% raw di atas $-\delta$.
+- **Item-level:** McNemar eksak pada prediksi mentah tersedia sebagai analisis sekunder; dependensi tugas tetap harus dipertimbangkan saat menafsirkan hasil keseluruhan.
+- **Hasil reanalisis:** H1 waktu p task-level 0,0625, Holm 0,125 (tidak didukung); H2 EM p task-level 0,015625, Holm 0,046875 dan CI 90% raw [+0,69; +3,89] (didukung tipis pada enam tugas); H3 error p task-level 0,6875, Holm 0,6875 (tidak didukung).
+- **Pelaporan:** hasil per tugas, arah selisih, biaya nyata, dan hipotesis yang tidak didukung dilaporkan apa adanya. JSON rinci ada di `docs/results-v3-reanalysis.json`.
 
 ---
 
@@ -308,10 +302,10 @@ utama, lalu ablation.
 
 | Ancaman | Mitigasi |
 |---|---|
-| Hanya 6 tugas; cluster bootstrap 6 klaster masih berdaya rendah | Laporkan per-tugas, hierarchical bootstrap, dan effect size; jangan klaim generalisasi populasi |
-| Kebisingan waktu dan efek urutan | Acak urutan kebijakan per `(task, seed)`; ulangi subset 3× untuk varians timing |
+| Hanya 6 tugas; cluster bootstrap 6 klaster masih berdaya rendah | Laporkan per-tugas, exact task sign-flip, dan effect size; jangan klaim generalisasi populasi. Hierarchical bootstrap belum dijalankan. |
+| Kebisingan waktu dan efek urutan | Urutan kebijakan diacak per `(task, seed)`; pengukuran berulang 3× yang direncanakan tidak tersedia, sehingga waktu satu kali per pasangan. |
 | Perubahan harness membuat waktu tidak sebanding dengan v2 | Jalankan ulang semua baseline di harness v3; bandingkan hanya di dalam v3 |
-| Pemilihan tugas bias | Pilot zero-shot + pre-registrasi sebelum run utama |
+| Pemilihan tugas bias | Protokol menyebut pilot zero-shot; tugas tambahan tercatat, tetapi JSON pilot tidak ada dalam arsip dan dokumen preregistrasi belum bertanggal/ditandatangani. Klaim urutan waktu harus dibatasi. |
 | Pool adapter $M = 64$ kecil | Nyatakan sebagai pool terkontrol; jangan klaim skala ribuan adapter |
 | Komposisi ruang parameter memuat suku silang | Metode utama tetap ruang parameter (seperti LoraHub); fusi ruang keluaran sebagai ablation/P1 |
 | Early-stop menurunkan akurasi | Uji sebagai ablation; jika merugikan, nonaktifkan dan andalkan alokasi anggaran |
@@ -348,18 +342,17 @@ utama, lalu ablation.
 
 ---
 
-## 11. Definisi "cukup untuk SINTA 2"
+## 11. Penilaian pasca-run dan kesiapan publikasi
 
-v3 dinilai cukup untuk SINTA 2 bila memenuhi **semua** berikut:
+Kriteria awal di bawah adalah daftar kerja, bukan standar akreditasi resmi atau jaminan penerimaan jurnal.
 
-1. Perbaikan Pareto biaya–akurasi yang **signifikan secara statistik** pada
-   minimal 6 tugas dan 6 seed, dengan total biaya (seleksi + optimasi)
-   sebagai metrik utama.
-2. Non-inferioritas strict EM terhadap Full pada margin 5 poin.
-3. Ablation yang mengisolasi kontribusi: kriteria retensi top-$k$,
-   alokasi anggaran, warm-start, dan early-stop.
-4. Reproduksibilitas: artefak mentah, prediksi, trace, config, dan checksum.
-5. Pelaporan jujur semua hasil negatif dan keterbatasan.
+| Kriteria internal | Status pada artefak v3 |
+|---|---|
+| Biaya total menjadi metrik utama | **Terpenuhi secara deskriptif:** BACS 36,19 s/1.476 evaluasi vs Full 44,35 s/2.656 evaluasi. H1 tidak melewati Holm pada enam rerata tugas. |
+| Non-inferioritas strict EM, margin 5 poin | **Didukung tipis** pada reanalisis tingkat tugas: Holm p=0,046875; CI 90% raw [+0,69; +3,89]. Hanya enam klaster. |
+| Error eliminasi lebih rendah daripada SH | **Tidak terpenuhi:** BACS 0,0347 vs SH 0,0313; Holm p=0,6875. |
+| Ablation komponen | Artefak method/budget ablation tersedia, tetapi eksploratif, cakupan terbatas, dan tidak mengisolasi semua interaksi. |
+| Reproducibility | CSV, prediksi, split, config, hash dan trace tersedia; `git_commit=null`, task-pilot JSON tidak ada dalam ZIP, dan dokumen preregistration tidak bertanggal/ditandatangani. |
+| Replikasi waktu/eksternal | Belum ada pengukuran waktu berulang, model kedua, atau pustaka adapter kedua. |
 
-Jika salah satu tidak terpenuhi, target yang realistis adalah SINTA 3/4 atau
-venue lokal, dengan v2/v3 sebagai studi terkontrol.
+**Kesimpulan:** proyek ini sudah cukup matang untuk portofolio praktikum yang jujur dan dapat menjadi draf naskah/benchmark. Paket yang ada belum cukup untuk menyebutnya siap SINTA 2. SINTA 3 mungkin target yang lebih masuk akal setelah penguatan metodologi, provenance, literatur, validasi tambahan, dan pemilihan jurnal; peringkat/penerimaan tidak dapat dijanjikan dari hasil ini saja.

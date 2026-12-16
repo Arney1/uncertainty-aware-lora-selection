@@ -155,6 +155,7 @@ def paired_effect(
         'ci90_cluster_bootstrap': [ci90[0], ci90[1]],
         'signflip_p_seed_pairs': sign_flip_pvalue(diffs, alternative=alternative),
         'signflip_p_task_means': sign_flip_pvalue(task_means, alternative=alternative),
+        'primary_inference_unit': 'task mean (seed observations are nested within task)',
         'task_means': task_means,
         'per_task': per_task,
     }
@@ -197,7 +198,9 @@ h2 = {
     'mean_shifted_diff': float(np.mean(shifted_em_diffs)),
     'ci95_cluster_bootstrap_raw': [raw_em_ci95[0], raw_em_ci95[1]],
     'ci90_cluster_bootstrap_raw': [raw_em_ci90[0], raw_em_ci90[1]],
-    'noninferiority_lower_bound_delta_equivalent': float(-raw_em_ci90[0]),
+    'noninferiority_ci90_lower_bound_raw_points': float(raw_em_ci90[0]),
+    'noninferiority_margin_clearance_points': float(raw_em_ci90[0] + NON_INFERIORITY_DELTA),
+    'primary_inference_unit': 'task mean (seed observations are nested within task)',
     'signflip_p_noninf_seed_pairs': sign_flip_pvalue(shifted_em_diffs, alternative='greater'),
     'signflip_p_noninf_task_means': sign_flip_pvalue(task_em_shifted, alternative='greater'),
     'task_means_raw': task_em_means,
@@ -209,15 +212,18 @@ h3 = paired_effect(
     'BACS (Usulan v3)', 'Successive Halving', 'less',
 )
 
+# Primary inference is at the task level. The 36 seed-pair p-values are retained
+# as a sensitivity description, but seeds are nested within only six tasks and
+# must not be treated as 36 independent units for Holm correction.
 primary_pvals = [
-    h1['signflip_p_seed_pairs'],
-    h2['signflip_p_noninf_seed_pairs'],
-    h3['signflip_p_seed_pairs'],
+    h1['signflip_p_task_means'],
+    h2['signflip_p_noninf_task_means'],
+    h3['signflip_p_task_means'],
 ]
 primary_holm = holm_adjust(primary_pvals)
 primary_tests = [h1, h2, h3]
 for item, p_holm in zip(primary_tests, primary_holm):
-    item['holm_p_primary_family'] = p_holm
+    item['holm_p_primary_family_task_level'] = p_holm
     if item['name'].startswith('H1'):
         supported = (p_holm < ALPHA_STAT) and (item['mean_diff'] < 0)
     elif item['name'].startswith('H2'):
@@ -350,7 +356,8 @@ for other in ['Full Evaluation', 'Successive Halving', 'Random Subset', 'Staged 
 
 hypothesis_payload = {
     'run_signature': RUN_SIGNATURE,
-    'analysis_version': 'v3',
+    'analysis_version': 'v3-task-cluster-corrected',
+    'primary_inference_unit': 'task mean; task-seed rows are nested observations',
     'alpha': ALPHA_STAT,
     'noninferiority_delta_points': NON_INFERIORITY_DELTA,
     'n_task_seed_pairs': len(common_keys),
@@ -359,8 +366,8 @@ hypothesis_payload = {
     'total_eval_spread_pct': float(total_eval_spread_pct),
     'pareto_frontier_counts': pareto_counts,
     'primary': {item['name']: item for item in primary_tests},
-    'primary_holm_order': [
-        item['name'] for item in sorted(primary_tests, key=lambda x: x['holm_p_primary_family'])
+    'primary_holm_order_task_level': [
+        item['name'] for item in sorted(primary_tests, key=lambda x: x['holm_p_primary_family_task_level'])
     ],
     'secondary_comparisons_csv': 'secondary_tests_v3.csv',
     'item_level_mcnemar_strict_em': mcnemar_results,
@@ -378,23 +385,24 @@ with (OUTPUT_DIR / 'hypothesis_tests_v3.json').open('w', encoding='utf-8') as f:
     json.dump(hypothesis_payload, f, ensure_ascii=False, indent=2)
 
 print('=' * 95)
-print(f'LAPORAN UJI PRIMER v3 (alpha={ALPHA_STAT}; Holm untuk 3 uji; N_pairs={len(common_keys)}, tasks={len(unique_tasks)})')
+print(f'LAPORAN UJI PRIMER v3 (alpha={ALPHA_STAT}; Holm pada {len(unique_tasks)} task means; '
+      f'N_pairs={len(common_keys)}, tasks={len(unique_tasks)})')
 print('=' * 95)
 print('1. H1 — Waktu adaptasi BACS < Full')
 print(f"   Mean diff: {h1['mean_diff']:+.2f}s | 95% cluster CI [{h1['ci95_cluster_bootstrap'][0]:+.2f}, {h1['ci95_cluster_bootstrap'][1]:+.2f}]")
-print(f"   sign-flip p (seed pairs): {h1['signflip_p_seed_pairs']:.4g} | p task means: {h1['signflip_p_task_means']:.4g} | Holm p: {h1['holm_p_primary_family']:.4g}")
+print(f"   p task means: {h1['signflip_p_task_means']:.4g} | Holm p (task-level): {h1['holm_p_primary_family_task_level']:.4g}")
 print(f"   Didukung (Holm<0.05)? {h1['supported_at_alpha_005_holm']}\n")
 
 print('2. H2 — Non-inferioritas strict EM BACS vs Full')
 print(f"   Raw mean diff: {h2['mean_diff_raw']:+.2f} poin (BACS {h2['mean_a']:.2f}% vs Full {h2['mean_b']:.2f}%)")
 print(f"   Margin delta: {NON_INFERIORITY_DELTA:.2f} | 90% cluster CI raw [{h2['ci90_cluster_bootstrap_raw'][0]:+.2f}, {h2['ci90_cluster_bootstrap_raw'][1]:+.2f}]")
 print(f"   Lower-bound vs -delta: {h2['ci90_cluster_bootstrap_raw'][0]:+.2f} > {-NON_INFERIORITY_DELTA:.2f}? {h2['ci90_cluster_bootstrap_raw'][0] > -NON_INFERIORITY_DELTA}")
-print(f"   sign-flip p noninf (seed pairs): {h2['signflip_p_noninf_seed_pairs']:.4g} | task means: {h2['signflip_p_noninf_task_means']:.4g} | Holm p: {h2['holm_p_primary_family']:.4g}")
+print(f"   p noninf task means: {h2['signflip_p_noninf_task_means']:.4g} | Holm p (task-level): {h2['holm_p_primary_family_task_level']:.4g}")
 print(f"   Didukung (Holm<0.05 & CI90 lower > -delta)? {h2['supported_at_alpha_005_holm']}\n")
 
 print('3. H3 — Elimination error BACS < SH')
 print(f"   Mean diff: {h3['mean_diff']:+.4f} | 95% cluster CI [{h3['ci95_cluster_bootstrap'][0]:+.4f}, {h3['ci95_cluster_bootstrap'][1]:+.4f}]")
-print(f"   sign-flip p (seed pairs): {h3['signflip_p_seed_pairs']:.4g} | p task means: {h3['signflip_p_task_means']:.4g} | Holm p: {h3['holm_p_primary_family']:.4g}")
+print(f"   p task means: {h3['signflip_p_task_means']:.4g} | Holm p (task-level): {h3['holm_p_primary_family_task_level']:.4g}")
 print(f"   Didukung (Holm<0.05)? {h3['supported_at_alpha_005_holm']}\n")
 
 print('Ringkasan biaya total (rata-rata):')

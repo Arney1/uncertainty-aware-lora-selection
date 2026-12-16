@@ -1,0 +1,49 @@
+.doctype {paged}
+.docname {Portofolio Lembar Kerja Modul 12: Research Canvas 22 Komponen dan Peer Review}
+.doclang {Indonesian}
+.theme {paperwhite} layout:{latex}
+.font size:{10pt}
+
+# Portofolio Praktikum — Modul 12
+
+## Lembar Kerja Modul 12: Research Canvas 22 Komponen dan Peer Review
+
+### A. Research Canvas ringkas
+
+| No. | Komponen | Ringkasan |
+|---:|---|---|
+| 1 | Topik | Seleksi adapter LoRA untuk komposisi model bahasa few-shot. |
+| 2 | Masalah | Seleksi kandidat menghabiskan biaya; pruning terlalu dini dapat membuang adapter berguna. |
+| 3 | Bukti | v2 Staged 114,22 s vs Full 109,22 s; v3 BACS 36,19 s vs Full 44,35 s pada benchmark masing-masing. |
+| 4 | Tujuan | Menilai trade-off biaya total dan strict EM BACS pada BBH. |
+| 5 | RQ | Perbedaan waktu/EM; trade-off biaya; error eliminasi terhadap SH. |
+| 6 | Literatur | LoraHub, LoraRetriever, LoRA-Flow, Arrow, Transformer², TIES, AdapterSoup, Polytropon, BBH, LoRA; LoRAuter sebagai preprint terbaru. |
+| 7 | Model/teori | Seleksi kandidat bertahap + bootstrap peluang retensi Top-8 + CMA-ES dengan warm-start/early-stop. |
+| 8 | Gap | Biaya seleksi dan optimasi perlu dihitung bersama; retensi kandidat bukan oracle komposisi. |
+| 9 | Kontribusi | Implementasi dan benchmark BACS yang mengukur waktu aktual, total evaluasi, strict EM, dan error Top-8. |
+| 10 | Variabel | Kebijakan seleksi; `M=64`, `k=8`, `Ns=32`; model, data, GPU sebagai kontrol. |
+| 11 | Definisi operasional | Detik adaptasi; strict EM; evaluasi total; error `1−overlap/8`; peak VRAM. |
+| 12 | Hipotesis | H1 BACS lebih cepat; H2 EM non-inferior margin 5; H3 error lebih rendah dari SH. |
+| 13 | Desain | Benchmark komputasional berpasangan, 5 kebijakan. |
+| 14 | Populasi/data | 6 tugas BBH × 6 seed; 40 test item per seed, disjoint antar-seed per tugas. |
+| 15 | Instrumen | Notebook v3, timer CUDA, penghitung evaluasi, recorder VRAM, prediction JSONL. |
+| 16 | Kualitas | Split support/test disjoint per run; prediksi mentah; keterbatasan overlap support lintas seed dicatat. |
+| 17 | Analysis plan | Cluster bootstrap + sign-flip enam task means; Holm tiga uji; ablation eksploratif. |
+| 18 | Etika/repo | Tidak ada subjek manusia; lisensi adapter/dataset perlu verifikasi; `git_commit` belum terekam. |
+| 19 | Expected | Sebelum run, targetnya penghematan biaya tanpa penurunan EM melebihi margin; bukan hasil yang dijamin. |
+| 20 | Results | BACS 36,19 s / 47,71% strict EM; Full 44,35 s / 45,49%; SH 40,73 s / 46,81%. |
+| 21 | Diskusi | Waktu/EM mendukung trade-off BACS, tetapi H1 tidak lolos Holm dan H3 tidak didukung; enam klaster saja. |
+| 22 | Kesimpulan/agenda | BACS layak diuji lebih luas; tambah tugas/model/replikasi waktu, verifikasi provenance, dan bandingkan fusi ruang parameter vs keluaran. |
+
+### B. Log peer-review
+
+Panduan meminta review sejawat. **Tidak ada identitas reviewer, tanggal, atau catatan review yang dapat diverifikasi di artefak saat ini.** Tabel berikut adalah lembar kerja untuk diisi setelah review sungguhan, bukan bukti bahwa review telah terjadi.
+
+| Kriteria | Status setelah review | Catatan reviewer/tindak lanjut |
+|---|---|---|
+| Masalah didukung bukti? | Belum diisi | Nama/NIM reviewer: __________; tanggal: __________ |
+| RQ selaras dengan metode? | Belum diisi | ______________________________________________ |
+| Gap dan kontribusi dirumuskan hati-hati? | Belum diisi | ______________________________________________ |
+| Risiko leakage/ketergantungan dipahami? | Belum diisi | ______________________________________________ |
+
+---

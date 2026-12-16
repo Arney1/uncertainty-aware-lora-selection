@@ -1,0 +1,19 @@
+.doctype {paged}
+.docname {Portofolio Lembar Kerja Modul 01: Eksplorasi Komponen dan Alur Riset}
+.doclang {Indonesian}
+.theme {paperwhite} layout:{latex}
+.font size:{10pt}
+
+# Portofolio Praktikum — Modul 01
+
+## Lembar Kerja Modul 01: Eksplorasi Komponen dan Alur Riset
+
+**Domain:** Natural Language Processing (NLP), khususnya adaptasi model bahasa menggunakan pustaka adapter LoRA.
+
+1. **Pertanyaan awal.** Dapatkah sistem memilih beberapa adapter LoRA dari pustaka besar dengan biaya lebih rendah, tanpa kehilangan terlalu banyak kualitas setelah adapter digabungkan?
+2. **Mengapa perlu penelitian.** Tutorial dapat menjelaskan cara memuat dan menggabungkan adapter. Tutorial tidak menjawab apakah penilaian loss setiap adapter pada sedikit contoh support dapat memprediksi kualitas gabungan, atau apakah penghematan evaluasi benar-benar mengurangi waktu total. Jawabannya perlu eksperimen berpasangan dengan baseline dan data test yang terpisah. Hasil negatif juga mungkin.
+3. **Alur riset yang dipakai.** Masalah biaya seleksi → literatur tentang komposisi LoRA dan racing kandidat → desain BACS → benchmark BBH → analisis biaya, strict EM, dan batasan → pelaporan artefak dan temuan.
+
+Prinsip yang dijaga sejak awal: pertanyaan penelitian menentukan metode dan metrik; bukan memilih metode lebih dulu lalu mencari pertanyaan yang cocok.
+
+---

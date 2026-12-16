@@ -260,17 +260,43 @@ The refactor implemented the P0/P1 items that can be fixed in code and documents
 - Pre-tokenized support, `EVAL_BATCH_SIZE=32` with OOM fallback, `TEST_BATCH_SIZE=16`, randomized policy order per task-seed, and checkpointing per row.
 - Scope: 6 BBH tasks × 6 seeds (`42, 100, 2025, 777, 999, 1234`), 40 disjoint test items/seed. The four v2 tasks are fixed; two extra tasks must be chosen by the zero-shot pilot (`scripts/select_tasks_v3.py`) over all 27 BBH configs and pre-registered before the main run.
 - Primary hypotheses (Holm, `alpha = 0.05`): H1 BACS total time < Full; H2 strict EM non-inferiority (`delta = 5` points); H3 elimination error < SH. H4-H6 are secondary/exploratory.
-- Local verification (no GPU): notebook JSON and AST parse all code cells; `scripts/check_v3_pure.py` passes bootstrap top-$k$, survivor, budget-allocation, warm-start, and Pareto checks; `scripts/check_v3_analysis.py` runs the analysis/summary/export cells on synthetic logs and writes all expected artifacts. No v3 GPU results exist yet.
+- Local verification (no GPU at design time): notebook JSON and AST parse all code cells; `scripts/check_v3_pure.py` passes bootstrap top-$k$, survivor, budget-allocation, warm-start, and Pareto checks; `scripts/check_v3_analysis.py` runs the analysis/summary/export cells on synthetic logs. The GPU run was subsequently completed; see Section 10.
 
 ### 9.3 v3 residual risks
 
-- Six tasks still give only six task clusters; task-level sign-flip tests are discrete and low-power. Seed-level inference is conditional on these data.
+- Six tasks still give only six task clusters; task-level sign-flip tests are discrete and low-power. Seed-level inference is conditional on these data. The original export applied Holm to seed-pair p-values; this was corrected after the run in Section 10.
 - Baselines use the fixed v2 CMA budget (64 iterations); BACS may use the remaining budget but is capped at 64. This bounds BACS total cost by Full but means the experiment tests cost reduction, not iso-cost accuracy at an identical spend.
 - Early stopping trades optimization spend for potential accuracy loss; the method ablation (no warm-start, no early-stop, `tau = 0.20`, and an iso-cost `b_max = 128` variant) is exploratory and not multiplicity-corrected.
 - Parameter-space composition of `lora_A` and `lora_B` includes cross terms and is not equivalent to LoRAuter's output-space fusion; output-space fusion remains an optional ablation.
 - Timing is single-run per task-seed; the design calls for repeated timing on a subset, which is not yet implemented.
-- The two extra tasks are not yet pre-registered; running the main block before the pilot would compromise the pre-registration.
+- The run includes the two documented extra tasks (`web_of_lies`, `movie_recommendation`), but the pilot JSON is absent from the reviewed archive and the preregistration's timestamp/signature fields are blank. The selection chronology is therefore not fully verifiable.
 
 ### 9.4 Publication implication
 
-v2 supplies a defensible negative/mixed result about selection-only efficiency. v3 is the SINTA 2 attempt: if BACS reduces total adaptation cost while preserving strict EM (H1-H3), the Pareto framing is viable. If not, the fallback is an honest benchmark/negative-result paper; no result may be tuned or cherry-picked after the run.
+v2 supplies a defensible negative/mixed result about selection-only efficiency. v3 now shows a promising descriptive cost–EM trade-off, but cluster-aware reanalysis does not support H1 or H3 after Holm; H2 is narrowly supported at the six-task scope. This is a basis for a cautious benchmark manuscript, not evidence that SINTA 2 readiness is established. See Section 10 and `docs/results-v3-analysis.md`.
+
+---
+
+## 10. v3 run audit and cluster-aware correction (2026-12-16)
+
+### 10.1 Artifact verification
+
+- The supplied ZIP contains 180 main rows (5 policies × 6 tasks × 6 seeds), 72 baseline rows, 72 budget-ablation rows, and 30 method-ablation rows. Run signature: `8aaf2580bbf314c0`; GPU: Tesla T4. The archive also contains split/configuration files, prediction JSONL, and summary exports.
+- Main-policy means from `summary_table_v3.csv`: Full 2,656.0 total evaluations / 44.35 s / 45.49% strict EM; BACS 1,476.4 / 36.19 s / 47.71%; SH 1,613.3 / 40.73 s / 46.81%; Random 631.1 / 11.42 s / 44.86%; Staged v2 2,096.9 / 65.90 s / 47.92%.
+- These are realized costs under a 4,096-evaluation ceiling, not equal realized spending. CMA early stopping produces different observed costs.
+
+### 10.2 Statistical issue and correction
+
+The v3 analysis cell computed both sign-flip tests on 36 task-seed differences and exact tests on six task means, but the exported primary Holm family used the 36 seed-pair p-values. Because seeds are nested within tasks, this risks pseudoreplication. The design itself names task clustering and only has six tasks. I therefore retain the seed-pair values as sensitivity output and use the six task means for primary reanalysis.
+
+The corrected exact task-level tests and Holm results are: H1 time `p=0.0625`, Holm `p=0.125` (not supported); H2 non-inferiority `p=0.015625`, Holm `p=0.046875`, 90% cluster-bootstrap raw CI `[+0.69, +3.89]` points (narrowly supported on these six tasks); H3 elimination error `p=0.6875`, Holm `p=0.6875` (not supported; BACS mean error is slightly higher than SH). Reanalysis is reproducible with `scripts/reanalyze_v3_clusters.py` and is recorded in `docs/results-v3-reanalysis.json`.
+
+The source cell `notebooks/v3_cells/21.py` and generated notebook were updated so future analysis exports Holm based on task means. The supplied run archive is intentionally unchanged. `scripts/check_v3_analysis.py` exercises the analysis/export code with synthetic logs; it does not recreate the actual experiment.
+
+### 10.3 Remaining publication gaps
+
+- Only six task clusters, one model/base adapter library, one GPU, and one timing measurement per task-seed; no repeated timing medians or independent hardware replication.
+- The expected hierarchical bootstrap was not found in the executed analysis. Report only the cluster bootstrap actually computed.
+- `git_commit` is null; the task-selection pilot JSON is absent from the archive; preregistration date/signature fields are blank. Do not claim a fully time-stamped preregistration.
+- The Literature search's per-database retrieval counts and reference-manager export are not retained; peer-review identity/log is not verified. Complete these before journal submission rather than backfill invented details.
+- Licenses of the adapter repositories and dataset need rechecking before redistribution.

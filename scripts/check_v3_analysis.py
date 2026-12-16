@@ -136,13 +136,15 @@ def main() -> int:
     missing = [name for name in required if not (output_dir / name).exists()]
     assert not missing, f'missing outputs: {missing}'
     payload = json.loads((output_dir / 'hypothesis_tests_v3.json').read_text())
-    assert payload['analysis_version'] == 'v3'
+    assert payload['analysis_version'] == 'v3-task-cluster-corrected'
+    assert payload['primary_inference_unit'] == 'task mean; task-seed rows are nested observations'
     assert payload['n_task_seed_pairs'] == len(TASKS) * len(SEEDS)
     summary = json.loads((output_dir / 'summary_v3.json').read_text())
     assert summary['method_ablation_rows'] == 1
     assert set(payload['primary']) == {
         'H1_time_bacs_vs_full', 'H2_EM_non_inferiority_bacs_vs_full', 'H3_elim_error_bacs_vs_sh'
     }
+    assert all('holm_p_primary_family_task_level' in item for item in payload['primary'].values())
     print('v3 analysis/export smoke test passed.')
     print(f'Outputs in {output_dir}')
     return 0

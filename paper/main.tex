@@ -1,0 +1,179 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=25mm]{geometry}
+
+\usepackage[utf8]{inputenc}
+
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+
+
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+
+\title{Budget-Aware LoRA Composition Selection Under Few-Shot Adaptation: A Cluster-Aware Benchmark on Six BBH Tasks}
+\author{Arkan Ramadhan Nugraha \and Ihsan Fauzi\\
+\small Department of Computer and Informatics Engineering\\
+\small Politeknik Negeri Bandung, Indonesia}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Composing a small subset of pretrained LoRA adapters can adapt a language model to a new task with few labeled examples, but candidate screening and composition optimization both consume computation. We evaluate Budget-Aware Composition Selection (BACS), which couples bootstrap-based top-$k$ retention with warm-started, early-stopped CMA optimization, against Full Evaluation, Successive Halving, Random Subset, and a staged uncertainty-aware baseline. The benchmark uses FLAN-T5-large, 64 adapters, eight selected adapters, 32 support examples, and six BIG-Bench Hard tasks with six seeds each. Across 36 task--seed pairs, BACS averaged 1,476 reported evaluation units and 36.19 seconds of adaptation time, compared with 2,656 units and 44.35 seconds for Full Evaluation. Mean strict exact match was 47.71\% for BACS and 45.49\% for Full. Because the 36 observations are nested within only six tasks, primary inference uses exact sign-flip tests on task means and Holm correction. Under this analysis, the time-reduction hypothesis is not supported after correction ($p_{\mathrm{Holm}}=0.125$); non-inferiority within a five-point margin is narrowly supported for these six tasks ($p_{\mathrm{Holm}}=0.0469$); and lower top-$k$ elimination error than Successive Halving is not supported ($p_{\mathrm{Holm}}=0.6875$). These results indicate a promising but limited cost--quality trade-off, not a general performance advantage. The study is constrained by six task clusters, one model and adapter library, one GPU, single timing observations, and incomplete run provenance.
+\end{abstract}
+
+\noindent\textbf{Keywords:} LoRA composition; adapter selection; few-shot learning; compute budget; benchmark evaluation; BIG-Bench Hard
+
+\section{Introduction}
+
+Parameter-efficient adaptation makes it practical to reuse learned task-specific updates without retraining every parameter of a large language model. LoRA represents an update through low-rank factors, and libraries of task adapters create the possibility of composing knowledge from several sources \citep{hu2022lora,huang2024lorahub}. A practical pipeline must decide which adapters to retain and how to weight them. Both decisions can require repeated evaluations on the few labeled examples available for a new task.
+
+A common but incomplete measure of efficiency is the number of candidate evaluations during screening. The total adaptation cost also includes optimizing composition weights. In our earlier v2 run, uncertainty-aware staged screening reduced selection evaluations but required 114.22 seconds on average, compared with 109.22 seconds for Full Evaluation. The optimizer accounted for roughly half of Full's measured adaptation time. This result motivated a different question: can screening and optimization be allocated as one budget rather than treated as independent stages?
+
+We study Budget-Aware Composition Selection (BACS), which estimates top-$k$ retention probabilities from bootstrap resampling of support losses, retains the current mean top-$k$, and reserves compute for a warm start and early-stopped covariance matrix adaptation (CMA). We compare BACS with four policies under a shared harness and report selection cost, warm-start cost, optimizer cost, wall-clock adaptation time, strict exact match (EM), and disagreement with the Full top-$k$ set.
+
+The benchmark covers six BIG-Bench Hard (BBH) tasks and six seeds. We find lower mean cost and time for BACS than Full, with a higher mean strict EM. However, inference must respect the nested structure: six seeds are observed within each of six tasks. The exported analysis initially applied Holm correction to 36 seed-pair tests. In this manuscript we use the six task means for primary exact sign-flip inference, retain the seed-pair p-values only as a sensitivity reference, and describe this correction explicitly. This is a post-run correction to the analysis export, not a claim of a fully timestamped preregistration.
+
+Our contributions are therefore empirical and bounded: (1) a comparison that accounts for selection and optimization together; (2) a cluster-aware report of cost and strict EM across six BBH tasks; and (3) an explicit account of cases where the proposed hypotheses were not supported. We do not claim a theoretical false-elimination guarantee or generality beyond this setup.
+
+\section{Related Work}
+
+\subsection{Adapter composition and routing}
+
+LoraHub composes LoRA parameters using few-shot evaluation and derivative-free optimization \citep{huang2024lorahub}. Its main pipeline uses random candidate pruning; a loss-based pre-filter appears as a robustness ablation and has task-dependent effects. This distinction matters because it prevents treating loss pruning as an established default. LoraRetriever selects adapters using input representations for mixed-task settings \citep{zhao2024loraretriever}, while Arrow routes through structure derived from a library of LoRAs \citep{ostapenko2024arrow}. LoRA-Flow uses dynamic fusion gates after relevant adapters have been identified \citep{wang2024loraflow}. These methods address retrieval or fusion, but not the same budget allocation question as BACS.
+
+AdapterSoup studies weight averaging across domain adapters, and TIES-Merging addresses parameter interference when combining model updates \citep{chronopoulou2023adaptersoup,yadav2023ties}. Transformer-Squared optimizes mixtures of singular-value experts with a cross-entropy method; it reduces adaptation search in a different setting and does not screen a static library of LoRA candidates \citep{sun2025transformersquared}. LoRAuter is a recent, relevant preprint on task representations and adapter routing. It uses Successive Halving to search for a task-level adapter and performs output-space fusion \citep{dhasade2026lorauter}. Its setting differs from selecting a top-eight subset using 32 support examples for parameter-space CMA composition.
+
+\subsection{Racing and benchmark inference}
+
+Successive Halving allocates resources to candidates in stages and removes low-ranked candidates, building on best-arm identification and hyperparameter optimization work \citep{karnin2013almost,jamieson2016nonstochastic}. BACS changes the retention rule and couples screening cost to optimizer budget. It should be understood as an empirical policy variant, not a new general theory of racing. Evaluation methodology also affects conclusions: seed or task repetitions are not automatically independent, and benchmark variability should be reported at the unit of generalization that the design supports \citep{dror2018hitchhiker,bouthillier2021variance}.
+
+BBH supplies challenging reasoning tasks, but the original benchmark paper does not evaluate FLAN-T5-large \citep{suzgun2023bbh}. In this study BBH is a testbed for our adapter pipeline, not evidence that the result transfers to the models in the original BBH paper.
+
+\section{Method}
+
+\subsection{Problem setup}
+
+Let $\mathcal{A}=\{a_1,\dots,a_M\}$ be a library of $M=64$ LoRA adapters, $\mathcal{D}_{\mathrm{sup}}$ a support set of $N_s=32$ labeled examples, and $k=8$ the subset size. The base model is FLAN-T5-large in FP16. Candidate-level loss is measured on support examples, and a derivative-free optimizer searches composition weights for the retained subset. The main outcome is evaluated on a held-out test fold after the composition is fixed.
+
+In the implementation, adapter factors are combined in parameter space and the resulting weights are optimized with Nevergrad CMA. This operation is not equivalent to output-space fusion $\sum_i w_iB_iA_ix$ because separately combining factors can introduce cross terms. We hold the composition implementation constant across policies; comparing composition spaces is outside this experiment.
+
+\subsection{BACS and baselines}
+
+BACS evaluates candidates on support batches of size $8$, $16$, and $32$. At a stage, bootstrap resampling (200 resamples) estimates each candidate's probability of belonging to the current top-$k$. The mean-ranked top-$k$ are retained, and other candidates are retained when their estimated probability is at least $\tau=0.05$. A 75\% selection-cost guard limits screening spend. Warm-start compares uniform composition with the best single adapter according to support loss. CMA has a maximum budget of 64 iterations and uses early stopping with patience 8 and $\epsilon=10^{-3}$; actual optimizer work may therefore be lower than the maximum.
+
+We compare five policies:
+\begin{enumerate}
+  \item \textbf{Full Evaluation}: score all 64 adapters over all 32 support examples, then compose the eight lowest-loss candidates.
+  \item \textbf{BACS}: bootstrap top-$k$ retention with cost guard, warm start, and early-stopped CMA.
+  \item \textbf{Successive Halving (SH)}: staged support evaluation and deterministic elimination based on partial loss ranking.
+  \item \textbf{Random Subset}: select eight adapters without a screening-loss pass, then optimize their composition.
+  \item \textbf{Staged v2}: the paired uncertainty-bound selection policy from the preceding experiment, run under the v3 harness.
+\end{enumerate}
+
+The configured 4,096 evaluation units are a maximum budget, not equal realized expenditure. Early stopping and policy-specific selection cost produce different totals. We therefore compare observed total costs and do not describe the conditions as iso-cost.
+
+\subsection{Dataset, tasks, and partitions}
+
+We use the \texttt{lukaemon/bbh} dataset at revision \texttt{982bb89fd79532a8ac676a61fc42eb1aeec63f99}. Tasks are \texttt{reasoning\_about\_colored\_objects}, \texttt{boolean\_expressions}, \texttt{date\_understanding}, \texttt{logical\_deduction\_five\_objects}, \texttt{web\_of\_lies}, and \texttt{movie\_recommendation}; each has 250 examples. Six seeds (42, 100, 2025, 777, 999, 1234) each receive 32 support examples and a 40-example test fold. Test folds are disjoint across seeds within a task, giving 240 unique test examples per task. Support and test are disjoint within a run, but support examples can overlap another seed's test fold. This limits the independence of seed-level observations.
+
+The two additional tasks are documented as chosen through a zero-shot pilot with 32 examples and a pre-specified eligibility range. The pilot JSON is absent from the reviewed results archive, and the protocol record has blank timestamp/signature fields. Task-selection chronology is therefore not independently verifiable from the artifacts. We report this provenance gap rather than treating the study as a fully auditable preregistration.
+
+\subsection{Outcomes and measurement}
+
+Adaptation time is the measured wall-clock duration of selection, warm start, and composition optimization; test-generation time is recorded separately and excluded. Evaluation cost is reported as the sum of selection, warm-start, and optimizer evaluation units. Strict EM is the primary quality metric; raw item-level predictions are retained. Elimination error is
+\[
+  E_{\mathrm{elim}}(S) = 1 - \frac{|S\cap S_{\mathrm{Full}}|}{k},
+\]
+where $S_{\mathrm{Full}}$ is the top-eight subset under Full Evaluation. It measures set agreement, not the quality of an oracle composition. Peak allocated VRAM is reported as a process allocation measure, separately from the T4's physical capacity and the 8,192 MB reporting threshold.
+
+\subsection{Statistical analysis}
+
+We first report means over the 36 paired task--seed observations. For confirmatory interpretation, differences are averaged within each task to give six task-level values. We apply exact one-sided sign-flip tests over the $2^6$ task-level sign assignments and Holm correction across H1--H3. For H2, the tested values are the raw EM differences shifted by the five-point non-inferiority margin; we also require the lower limit of the two-sided 90\% task-cluster bootstrap interval for the raw difference to exceed $-5$ points. We report 90\% and 95\% percentile cluster-bootstrap intervals, while noting the instability of resampling only six clusters.
+
+The original export applied Holm to sign-flip p-values calculated on 36 seed-pair differences. Because seeds are nested in tasks and support may overlap across seeds, those p-values are not used for primary inference here. The corrected task-level analysis is reproduced by \texttt{scripts/reanalyze\_v3\_clusters.py}; the original archive is unchanged. The protocol listed a hierarchical bootstrap, but no such result was found in the executed artifacts, so it is not reported as having been performed.
+
+\section{Results}
+
+\subsection{Cost and strict EM}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Mean outcomes over 36 task--seed pairs.}
+\label{tab:main}
+\begin{tabularx}{\linewidth}{lrrrrX}
+\toprule
+Policy & Selection & Warm start & Optimizer & Total eval. & Time (s) / strict EM / elim. error \\
+\midrule
+Full Evaluation & 2,048.0 & 64.0 & 544.0 & 2,656.0 & 44.35 / 45.49\% / 0.0000 \\
+BACS & 829.3 & 64.0 & 583.1 & 1,476.4 & 36.19 / 47.71\% / 0.0347 \\
+Successive Halving & 1,024.0 & 64.0 & 525.3 & 1,613.3 & 40.73 / 46.81\% / 0.0313 \\
+Random Subset & 0.0 & 64.0 & 567.1 & 631.1 & 11.42 / 44.86\% / 0.8819 \\
+Staged v2 & 1,558.2 & 64.0 & 474.7 & 2,096.9 & 65.90 / 47.92\% / 0.0000 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent\begin{minipage}{\linewidth}\footnotesize Evaluation units are the archived pipeline's reported counts. Total adaptation time excludes test generation. Elimination error is agreement with Full top-eight, not oracle composition quality.\end{minipage}
+
+BACS used 44.4\% fewer reported evaluation units than Full and was 18.4\% faster on average. Its mean strict EM was 2.22 percentage points higher. Random Subset was substantially faster but had high disagreement with Full top-eight. Staged v2 had the highest mean strict EM but the longest adaptation time. The aggregate ranking therefore depends on the cost--quality preference.
+
+\subsection{Primary hypotheses}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Cluster-aware primary inference.}
+\label{tab:hypotheses}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.19\linewidth} >{\raggedright\arraybackslash}p{0.25\linewidth} >{\centering\arraybackslash}p{0.11\linewidth} >{\raggedright\arraybackslash}X}
+\toprule
+Hypothesis & Estimate (95\% cluster CI) & Holm $p$ & Conclusion \\
+\midrule
+H1: BACS time $<$ Full & $-8.16$ s; [$-14.48$, $-1.54$] & 0.1250 & Not supported after Holm (task-level exact $p=0.0625$). \\
+H2: EM non-inferiority & $+2.22$ pp; [$+0.42$, $+4.24$] & 0.0469 & Narrowly supported for these six tasks; the 90\% raw CI is [$+0.69$, $+3.89$] pp. \\
+H3: BACS elimination error $<$ SH & $+0.00347$; [$-0.02431$, $+0.02431$] & 0.6875 & Not supported; the observed mean difference slightly favors SH. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The confidence interval for H1 excludes zero, while the exact task-level sign-flip test yields $p=0.0625$. With only six task clusters, the exact test has coarse resolution; after Holm correction it does not meet the 0.05 threshold. We therefore describe a directionally favorable estimate, not a confirmed time reduction. H2's corrected p-value is just below 0.05 and its 90\% lower confidence bound exceeds the margin. This supports non-inferiority only conditional on the chosen tasks and analysis. H3 is not supported: BACS elimination error is 0.35 percentage points higher than SH on average.
+
+\subsection{Task heterogeneity and memory}
+
+The task-level BACS-minus-Full time differences were +4.67 seconds for Boolean Expressions, $-14.36$ for Date Understanding, $-12.36$ for Logical Deduction (five objects), $-19.67$ for Reasoning about Colored Objects, $-2.80$ for Web of Lies, and $-4.45$ for Movie Recommendation. Thus BACS was slower on one task and faster on five. The task-level strict-EM difference was negative only for Boolean Expressions ($-0.83$ points); it was positive on the other five tasks. These counts describe this benchmark and do not establish task-population effects.
+
+Maximum peak allocated VRAM was 4,401.9 MB (about 4.30 GiB) across policies, below the 8,192 MB reporting threshold. The threshold was not enforced as a hard limit; the recorded Tesla T4 capacity was approximately 14.56 GiB.
+
+\section{Discussion}
+
+The principal observation is that BACS changes both screening work and optimizer work, producing a lower mean cost than Full in the archived run. Unlike a result based only on the screening counter, the reported total includes warm-start and optimization. Nevertheless, the inferential result for time is not conclusive after task-level Holm correction. The strict-EM result is compatible with non-inferiority under the selected five-point margin, but the corrected p-value is close to the threshold and relies on only six tasks.
+
+The comparison also shows why a single score is inadequate. Random Subset is fastest because it avoids candidate screening, but it often chooses a set unlike Full top-eight. Staged v2 retains the Full top-eight exactly on average in this run and has slightly higher mean strict EM than BACS, but is much slower. BACS lies between these alternatives. Whether that is preferable depends on the application's tolerance for compute, latency, and output quality; this benchmark does not supply an application-specific utility function.
+
+The novelty claim is intentionally narrow. Bootstrap retention and budget allocation connect established ideas from racing and black-box optimization. The empirical contribution is to assess their combination for a specific adapter-composition harness and to make total adaptation cost visible. A broader claim would require additional tasks, models, adapter libraries, repeated timing, and stronger analysis of the relation between individual adapter loss and composition quality.
+
+\section{Limitations and Reproducibility}
+
+First, six tasks provide only six clusters. Exact task-level p-values are discrete and low-powered, while cluster-bootstrap intervals based on six clusters are unstable. Second, all runs use one base model, one adapter pool, one dataset revision, and a single Tesla T4. Third, timing was measured once per task--seed rather than as repeated medians under independently randomized runtime sessions. Fourth, support sets may overlap test folds belonging to other seeds, even though support/test are disjoint within each run and test folds are disjoint across seeds. Fifth, the additional task-selection pilot is described but its JSON artifact is not in the reviewed archive.
+
+The archive records the model revision, dataset revision and fingerprint, candidate-manifest hash, package versions, GPU, run signature, splits, predictions, and traces. Its \texttt{git\_commit} field is null, so the exact source revision that produced the results cannot be pinned from run metadata. The preregistration template has blank date, commit, author, and signature fields. We therefore describe it as a documented protocol, not a fully verifiable timestamped preregistration. The 4,096 evaluation figure is a configured ceiling; realized counts differ because early stopping changes optimizer work.
+
+No human participants were involved. Before public release, licenses for the dataset and adapter repositories must be checked; uncertain weights or data should not be redistributed. The experiment archive and corrected reanalysis are provided with this internal manuscript draft, but a public repository URL has not yet been assigned. This manuscript is a research draft and must be adapted to a target journal's scope, template, references, ethics statements, and reproducibility policy.
+
+\section{Conclusion}
+
+On six BBH tasks, BACS had lower mean total evaluation cost and adaptation time than Full Evaluation, with a higher mean strict EM. Cluster-aware testing narrowly supports non-inferiority within a five-point margin, but does not support the time hypothesis after Holm correction or lower elimination error than Successive Halving. The findings justify further testing of budget-aware adapter composition, not a general claim that BACS is superior. Priority next steps are to archive the exact code and task-selection pilot, repeat timing, increase task/model coverage, and compare parameter-space composition with output-space fusion.
+
+\section*{Author and submission notes}
+Author contribution statements, corresponding-author details, funding, conflicts of interest, and any required generative-AI disclosure must be completed by the authors according to the actual work and target-journal policy. No contribution allocation or journal-specific compliance is asserted in this draft.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,52 @@
+.doctype {paged}
+.docname {Portofolio Modul 15 (Tambahan): Refleksi, Revisi UAS, dan Penutupan Portofolio}
+.doclang {Indonesian}
+.theme {paperwhite} layout:{latex}
+.font size:{10pt}
+
+# Portofolio Praktikum — Modul 15
+
+## Modul 15 (Tambahan): Refleksi, Revisi UAS, dan Penutupan Portofolio
+
+> Modul ini **tidak tercantum** di buku panduan. Panduan resmi menyebut pengumpulan UAS minggu ke-16 berupa mini proposal final 5–10 halaman yang direvisi setelah defense, Research Canvas satu halaman, tautan repositori, dan log evaluasi. Bagian ini hanya membantu menyiapkan berkas penutup.
+
+### A. Catatan refleksi kelompok — draf untuk divalidasi penulis
+
+Pada v2, kami awalnya menganggap pengurangan jumlah evaluasi seleksi sebagai tanda efisiensi. Setelah komponen CMA dipisahkan, penghematan itu tidak terlihat pada waktu total. Karena itu v3 tidak hanya mengubah aturan seleksi; ia membatasi dan mengalokasikan ulang biaya pada warm-start serta optimasi. Hasil v3 lebih baik pada waktu rata-rata dan strict EM dibanding Full, tetapi uji yang menghormati enam klaster tugas tidak menguatkan semua hipotesis. Ini mengubah kesimpulan kami dari “metode berhasil” menjadi “trade-off ini layak diuji lagi, sementara klaim efisiensi dan retensi masih terbatas.”
+
+**Pemeriksaan penulis:** tambahkan satu atau dua contoh keputusan yang benar-benar dibuat kelompok, bagian kerja masing-masing anggota, dan perubahan setelah masukan dosen/reviewer. Jangan mempertahankan kalimat ini jika tidak sesuai pengalaman kelompok.
+
+### B. Log revisi setelah defense
+
+| Tanggal | Masukan panel/reviewer yang benar-benar diterima | Perubahan yang dilakukan | Status |
+|---|---|---|---|
+| __________ | __________________________________ | __________________________________ | Belum diisi |
+| __________ | __________________________________ | __________________________________ | Belum diisi |
+
+### C. Checklist UAS
+
+- [ ] Mini proposal/naskah final 5–10 halaman disesuaikan dengan format mata kuliah.
+- [ ] Research Canvas 22 komponen diringkas menjadi satu halaman.
+- [ ] Log peer-review memuat nama/tanggal/catatan dari review yang benar-benar berlangsung.
+- [ ] Hasil v3 dan reanalisis tingkat tugas konsisten di semua berkas.
+- [ ] Repo/tautan tersedia dan dapat diakses; tidak memuat bobot/data yang lisensinya belum jelas.
+- [ ] Identitas/NIM hanya dipublikasikan dengan persetujuan penyusun.
+- [ ] Pernyataan penggunaan alat bantu dan pembagian kontribusi sesuai kebijakan kampus dan fakta.
+- [ ] Sitasi, tabel, PDF, dan metadata diperiksa ulang sebelum pengumpulan.
+
+---
+
+## Daftar Pustaka (APA ringkas)
+
+1. Chronopoulou, A., Peters, M. E., Fraser, A., & Dodge, J. (2023). AdapterSoup: Weight averaging to improve generalization of pretrained language models. *Findings of EACL 2023*, 2054–2063. https://arxiv.org/abs/2302.07027
+2. Dhasade, A., Kermarrec, A.-M., Pavlovic, I., Petrescu, D., Pires, R., Randl, M., & de Vos, M. (2026). Effective LoRA adapter routing using task representations. *arXiv preprint arXiv:2601.21795*. https://arxiv.org/abs/2601.21795
+3. Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., & Chen, W. (2022). LoRA: Low-rank adaptation of large language models. *ICLR 2022*. https://arxiv.org/abs/2106.09685
+4. Huang, C., Liu, Q., Lin, B. Y., Pang, T., Du, C., & Lin, M. (2024). LoraHub: Efficient cross-task generalization via dynamic LoRA composition. *COLM 2024*. https://arxiv.org/abs/2307.13269
+5. Jamieson, K., & Talwalkar, A. (2016). Non-stochastic best arm identification and hyperparameter optimization. *AISTATS 2016, PMLR 51*, 240–248. https://arxiv.org/abs/1502.07943
+6. Ostapenko, O., Su, Z., Ponti, E. M., Charlin, L., Le Roux, N., Pereira, M., Caccia, L., & Sordoni, A. (2024). Towards modular LLMs by building and reusing a library of LoRAs. *ICML 2024, PMLR 235*. https://arxiv.org/abs/2405.11157
+7. Ponti, E. M., Sordoni, A., Bengio, Y., & Reddy, S. (2023). Combining parameter-efficient modules for task-level generalisation. *EACL 2023*, 687–702. https://arxiv.org/abs/2202.13914
+8. Sun, Q., Cetin, E., & Tang, Y. (2025). Transformer-Squared: Self-adaptive LLMs. *ICLR 2025*. https://arxiv.org/abs/2501.06252
+9. Suzgun, M., Scales, N., Schärli, N., Gehrmann, S., Tay, Y., Chung, H. W., et al. (2023). Challenging BIG-Bench tasks and whether chain-of-thought can solve them. *Findings of ACL 2023*, 13003–13051. https://arxiv.org/abs/2210.09261
+10. Wang, H., Ping, B., Wang, S., Han, X., Chen, Y., Liu, Z., & Sun, M. (2024). LoRA-Flow: Dynamic LoRA fusion for large language models in generative tasks. *ACL 2024*, 12871–12882. https://arxiv.org/abs/2402.11455
+11. Yadav, P., Tam, D., Choshen, L., Raffel, C., & Bansal, M. (2023). TIES-Merging: Resolving interference when merging models. *NeurIPS 2023, 36*. https://arxiv.org/abs/2306.01708
+12. Zhao, Z., Gan, L., Wang, G., Zhou, W., Yang, H., Kuang, K., & Wu, F. (2024). LoraRetriever: Input-aware LoRA retrieval and composition for mixed tasks in the wild. *Findings of ACL 2024*, 4447–4462. https://arxiv.org/abs/2402.09997
