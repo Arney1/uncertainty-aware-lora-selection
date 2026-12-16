@@ -227,6 +227,12 @@ tidak diklaim sebagai yang pertama.
   rentang 10–60% (menghindari floor/ceiling) dan variasi antar-seed yang
   cukup. **Pre-registrasi pilihan sebelum run utama.**
 - **Seed (6):** 42, 100, 2025, 777, 999, 1234.
+- **Syarat kelayakan tugas (dikunci sebelum run):** setiap tugas harus punya
+  $\ge 6 \times 40 = 240$ item agar test fold 6 seed dapat saling lepas. Tiga
+  config `lukaemon/bbh` gagal syarat ini dan **tidak boleh dipilih**:
+  `penguins_in_a_table` (146), `snarks` (178), `causal_judgement` (187).
+  `scripts/select_tasks_v3.py` menyaring ketiganya secara otomatis; ini
+  kriteria ketersediaan data, bukan hasil eksperimen.
 - **Test fold:** 40 item/seed; $6 \times 40 = 240 \le 250$ item/tugas;
   fold saling lepas lintas seed.
 - **Support:** $N_s = 32$, diambil dari sisa item; catat bahwa support dapat

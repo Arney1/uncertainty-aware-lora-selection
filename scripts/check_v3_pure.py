@@ -97,6 +97,49 @@ def main() -> int:
     assert pareto([10, 10], [50, 60]) == [1]
     assert set(pareto([10, 20, 30], [90, 80, 70])) == {0}
 
+    # 6. Split builder accepts 250 items and rejects tasks below 6*40 = 240.
+    split_source = next(s for s in sources if 'def build_disjoint_test_fold_splits' in s)
+    split_ns = {
+        'random': __import__('random'),
+        'hashlib': __import__('hashlib'),
+        'RUN_VERSION': 'v3-test',
+        'N_SUPPORT_MAIN': 32,
+        'N_TEST_EVAL': 40,
+        'Dict': Dict, 'List': List, 'Sequence': Sequence, 'Tuple': Tuple,
+    }
+    exec(
+        compile(
+            _extract_function(split_source, 'stable_seed'), '<seed>', 'exec',
+        ),
+        split_ns,
+    )
+    exec(
+        compile(
+            _extract_function(split_source, 'build_disjoint_test_fold_splits'),
+            '<splits>', 'exec',
+        ),
+        split_ns,
+    )
+    build = split_ns['build_disjoint_test_fold_splits']
+    seeds = [42, 100, 2025, 777, 999, 1234]
+
+    def make_samples(n: int) -> List[Dict[str, str]]:
+        return [{'id': f't_{i}', 'input': f'Q{i}', 'target': 'a'} for i in range(n)]
+
+    splits = build(make_samples(250), 'ok_task', seeds)
+    all_test = [s['id'] for _, test in splits.values() for s in test]
+    assert len(all_test) == 240 and len(set(all_test)) == 240
+    for seed, (support, test) in splits.items():
+        assert len(support) == 32 and len(test) == 40
+        assert not ({s['id'] for s in support} & {s['id'] for s in test})
+
+    try:
+        build(make_samples(187), 'causal_judgement', seeds)
+    except ValueError as exc:
+        assert 'tidak memenuhi syarat' in str(exc)
+    else:
+        raise AssertionError('187-item task must be rejected for 6x40 disjoint folds')
+
     print('v3 pure-function checks passed.')
     return 0
 

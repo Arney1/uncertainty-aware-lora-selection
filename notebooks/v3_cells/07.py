@@ -35,7 +35,12 @@ def build_disjoint_test_fold_splits(
     n_needed_test = len(seeds) * num_test
     if len(task_samples) < n_needed_test:
         raise ValueError(
-            f'{task_name}: butuh {n_needed_test} item untuk test fold, tersedia {len(task_samples)}.'
+            f"Tugas '{task_name}' tidak memenuhi syarat ukuran v3: butuh >= {n_needed_test} "
+            f"item ({len(seeds)} seed x {num_test} item test saling lepas), tersedia "
+            f"{len(task_samples)}. Pilih tugas lain dengan >= {n_needed_test} item; "
+            f"perbarui docs/v3-preregistration.md sebelum run utama. "
+            f"(Pada lukaemon/bbh, tiga config < 240 item: penguins_in_a_table=146, "
+            f"snarks=178, causal_judgement=187.)"
         )
 
     shuffled = list(task_samples)

@@ -18,12 +18,15 @@ hipotesis, dan aturan analisis tidak boleh diubah berdasarkan hasil.
 ## 2. Pilot pemilihan dua tugas tambahan
 
 - Perintah: `python scripts/select_tasks_v3.py --n 32 --out task_selection_pilot.json`
+- **Syarat kelayakan (dikunci):** tugas harus punya $\ge 6 \times 40 = 240$ item
+  agar test fold 6 seed saling lepas. `penguins_in_a_table` (146), `snarks`
+  (178), dan `causal_judgement` (187) otomatis dikecualikan oleh skrip.
 - Empat tugas v2 (tetap): `reasoning_about_colored_objects`,
   `boolean_expressions`, `date_understanding`,
   `logical_deduction_five_objects`
 - Dua tugas tambahan terpilih:
-  1. ______________________ (base strict EM: ____%)
-  2. ______________________ (base strict EM: ____%)
+  1. web_of_lies (base strict EM: 56.25%)
+  2. causal_judgment (base strict EM: 53.12%)
 - Alasan pemilihan (rentang 10–60%, bukan floor/ceiling; catat keterbatasan
   pilot satu sampel 32 contoh):
 

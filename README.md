@@ -106,9 +106,13 @@ do not overwrite them when running v3.
 1. Open `notebooks/colab_experiment_v3.ipynb` on a **fresh** Colab T4 runtime.
    Restart the session after the setup cell installs packages.
 2. Run `scripts/select_tasks_v3.py` on a GPU runtime to pilot all 27 BBH configs.
-   Record the two extra tasks in `docs/v3-preregistration.md` and set them in
-   `BBH_TASKS_V3_EXTRA` **before** the main run; do not change them after
-   seeing v3 results.
+   A task is eligible only if it has at least 240 items (6 seeds × 40 disjoint
+   test items); `penguins_in_a_table`, `snarks`, and `causal_judgement` are
+   excluded by size. Record the two extra tasks in
+   `docs/v3-preregistration.md` and set them in `BBH_TASKS_V3_EXTRA` **before**
+   the main run; do not change them after seeing v3 results. To re-rank an
+   existing pilot JSON without a GPU, use
+   `python3 scripts/select_tasks_v3.py --rerank task_selection_pilot.json`.
 3. Set `EXECUTION_MODE = 'PILOT_VERIFY'` first (2 tasks × 2 seeds: one v2 task
    plus one extra task, no ablations) to validate the pipeline and memory, then
    switch to `FULL_BENCHMARK` (6 × 6, including ablations).
