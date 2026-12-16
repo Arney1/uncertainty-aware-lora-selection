@@ -79,7 +79,8 @@ H4–H6 are secondary/exploratory. Negative results will be reported as designed
 │   ├── research-audit.md
 │   ├── research-portfolio.md
 │   ├── results-v2-analysis.md
-│   └── v3-design.md
+│   ├── v3-design.md
+│   └── v3-preregistration.md
 ├── notebooks/
 │   ├── colab_experiment.ipynb     # v2, frozen
 │   ├── colab_experiment_v3.ipynb  # v3, run pending
@@ -105,8 +106,9 @@ do not overwrite them when running v3.
 1. Open `notebooks/colab_experiment_v3.ipynb` on a **fresh** Colab T4 runtime.
    Restart the session after the setup cell installs packages.
 2. Run `scripts/select_tasks_v3.py` on a GPU runtime to pilot all 27 BBH configs.
-   Pre-register two extra tasks in `BBH_TASKS_V3_EXTRA` **before** the main run;
-   do not change them after seeing v3 results.
+   Record the two extra tasks in `docs/v3-preregistration.md` and set them in
+   `BBH_TASKS_V3_EXTRA` **before** the main run; do not change them after
+   seeing v3 results.
 3. Set `EXECUTION_MODE = 'PILOT_VERIFY'` first (2 tasks × 2 seeds) to validate
    the pipeline and memory, then switch to `FULL_BENCHMARK` (6 × 6).
 4. Artifacts and checkpoints go to a separate
