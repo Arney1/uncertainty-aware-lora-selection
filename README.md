@@ -23,8 +23,7 @@ uncertainty-aware-lora-selection/
 │   ├── results-v3-analysis.md
 │   ├── results-v3-reanalysis.json
 │   ├── figures/              # 4 colorblind-safe publication figures (600 DPI PNG)
-│   ├── modules/              # 15 standalone worksheet PDFs (Modul 1–15; Modul 15 = UAS)
-│   └── final-bundle/         # Final consolidated report, Mini Proposal, Canvas, & Revision Log (.docx)
+│   └── modules/              # 15 standalone worksheet PDFs (Modul 1–15; Modul 15 = UAS)
 ├── references/               # 17 reference PDFs organized by category (01_Primary .. 05_Additional_Web)
 ├── paper/                    # LaTeX manuscript sources & compiled PDF
 └── friends/                  # Multi-algorithm reference notebook & outputs
